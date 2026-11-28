@@ -2,13 +2,13 @@
 
 Uma base pra jogar RPG solo com uma IA como mestre. É uma pasta de notas em Markdown (dá pra abrir como vault do Obsidian) com as regras e o ofício de um mestre: a IA lê essas instruções, conduz a campanha e grava tudo nas notas, que viram a memória do jogo.
 
-> **Isto não é um programa.** Não tem nada pra instalar nem executar além de uns scripts auxiliares em Python. Você joga conversando com o assistente de IA que preferir (Claude Code, Codex do ChatGPT ou outro), aberto nesta pasta.
+> **Isto não é um programa.** Não tem nada pra instalar nem executar além de uns scripts auxiliares em Python e, no Claude Code, três mods que ele roda sozinho (o que fazem e como desligar: `LEIA-ME.md`, "Mods do Claude Code"). Você joga conversando com o assistente de IA que preferir (Claude Code, Codex do ChatGPT ou outro), aberto nesta pasta.
 
 ## O que vem aqui (e o que não vem)
 
 É uma versão limpa, pronta pra qualquer pessoa clonar:
 
-- **Vem:** as regras do mestre (`AGENTS.md`), o guia de como mestrar (`Mestre/`), templates de nota, o esqueleto pra resumir um sistema (`Sistemas/_modelo.md`), scripts de dados, plantas, documentos e prints de chat, e a pesquisa em que o jeito de mestrar se baseia (`Referências/`).
+- **Vem:** as regras do mestre (`AGENTS.md`), o guia de como mestrar (`Mestre/`), templates de nota, o esqueleto pra resumir um sistema (`Sistemas/_modelo.md`), scripts de dados, plantas, documentos e prints de chat, três mods do Claude Code (`.claude/skills/`), e a pesquisa em que o jeito de mestrar se baseia (`Referências/`).
 - **Não vem:** campanhas, sistemas resumidos, livros de regras nem dados de jogador. Você cria os seus depois de clonar.
 
 O mestre não protege a personagem, rola os dados com um script, ou deixa você rolar os da sua personagem (nunca escolhe o número), e prepara situações, não roteiro.

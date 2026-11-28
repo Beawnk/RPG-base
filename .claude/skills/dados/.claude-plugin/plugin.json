@@ -1,0 +1,5 @@
+{
+  "name": "dados",
+  "version": "0.1.0",
+  "description": "Confere se toda rolagem citada pelo mestre veio do rolar.py e foi mostrada (o selo), e desenha os dados de cada rolagem no app (o cartão)."
+}

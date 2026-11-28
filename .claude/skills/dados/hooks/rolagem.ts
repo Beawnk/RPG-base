@@ -1,0 +1,99 @@
+// A saída do `Mestre/scripts/rolar.py` e a conferência do selo. Só texto:
+// quem busca as mensagens do turno é o register.ts.
+//
+// O script imprime, pra cada chamada, um "# rótulo" opcional e uma linha por
+// expressão:
+//   3d20h+5: [18, 4, 2] -> maior 18 + 5 = 23
+//   1d20: [20] -> soma 20 = 20  (20 natural)
+
+export type Linha = {
+  texto: string
+  expressao: string
+  dados: number[]
+  como: 'maior' | 'menor' | 'soma'
+  base: number
+  modificador: number
+  total: number
+  natural20: boolean
+}
+
+export type Rolagem = { rotulo: string; linhas: Linha[] }
+
+const LINHA = /^(\S+): \[([\d, ]*)\] -> (maior|menor|soma) (-?\d+)(?: ([+-]) (\d+))? = (-?\d+)(\s+\(20 natural\))?$/
+
+const normal = (texto: string) => texto.replace(/\s+/g, ' ').trim()
+
+// Uma linha do script, ou nada. Tolera crase e espaço em volta (bloco de
+// código, citação).
+export function lerLinha(bruta: string): Linha | undefined {
+  const texto = normal(bruta.replace(/`/g, '').replace(/^>\s*/, ''))
+  const [, expressao, dados, como, base, sinal, mod, total, nat] = LINHA.exec(texto) ?? []
+  if (expressao === undefined || dados === undefined || como === undefined) return undefined
+  return {
+    texto,
+    expressao,
+    dados: dados.split(',').map(d => Number(d.trim())).filter(d => !Number.isNaN(d)),
+    como: como as Linha['como'],
+    base: Number(base),
+    modificador: mod === undefined ? 0 : Number(mod) * (sinal === '-' ? -1 : 1),
+    total: Number(total),
+    natural20: nat !== undefined,
+  }
+}
+
+// A saída de uma chamada do script: rótulo e linhas.
+export function lerSaida(saida: string): Rolagem {
+  let rotulo = ''
+  const linhas: Linha[] = []
+  for (const bruta of saida.split(/\r?\n/)) {
+    const titulo = /^#\s+(.+)$/.exec(bruta.trim())?.[1]
+    if (titulo !== undefined && rotulo === '' && linhas.length === 0) {
+      rotulo = titulo.trim()
+      continue
+    }
+    const linha = lerLinha(bruta)
+    if (linha) linhas.push(linha)
+  }
+  return { rotulo, linhas }
+}
+
+export const chamaORolador = (comando: unknown) => typeof comando === 'string' && /rolar\.py\b/.test(comando)
+
+// O que o selo acha de errado num turno, uma frase por problema.
+//   texto:   tudo o que o mestre escreveu no turno
+//   doTurno: as rolagens feitas neste turno, na ordem
+//   antes:   as das mensagens anteriores (pra citar uma rolagem já feita)
+export function conferir(texto: string, doTurno: readonly Rolagem[], antes: readonly Rolagem[]): string[] {
+  const problemas: string[] = []
+  const reais = new Set([...doTurno, ...antes].flatMap(r => r.linhas.map(l => l.texto)))
+  const citadas = texto.split(/\r?\n/).map(lerLinha).filter((l): l is Linha => l !== undefined)
+  const citadasTexto = new Set(citadas.map(l => l.texto))
+
+  for (const l of citadas) {
+    if (!reais.has(l.texto)) {
+      problemas.push(`a linha "${l.texto}" está na sua resposta, mas o rolar.py não deu esse resultado. Mostre a saída real do script; nunca escreva nem ajuste um resultado à mão.`)
+    }
+  }
+
+  for (const r of doTurno) {
+    for (const l of r.linhas) {
+      if (!citadasTexto.has(l.texto)) {
+        problemas.push(`você rolou "${l.texto}"${r.rotulo ? ` (${r.rotulo})` : ''} e a linha não aparece na resposta. A saída inteira vai em bloco de código antes de narrar, mesmo a de NPC.`)
+      }
+    }
+  }
+
+  const vistas = new Map<string, number>()
+  for (const r of doTurno) {
+    if (r.rotulo === '') continue
+    const chave = `${r.rotulo}|${r.linhas.map(l => l.expressao).join(' ')}`
+    vistas.set(chave, (vistas.get(chave) ?? 0) + 1)
+  }
+  for (const [chave, vezes] of vistas) {
+    if (vezes > 1) {
+      problemas.push(`"${chave.split('|')[0]}" foi rolado ${vezes} vezes neste turno, com as mesmas expressões. Rolou, vale: a primeira é a que conta. Se eram rolagens diferentes (dois NPCs, duas ações), diga numa linha qual é qual e, da próxima vez, dê rótulos diferentes.`)
+    }
+  }
+
+  return problemas
+}

@@ -12,21 +12,21 @@ Confira antes de mandar cada resposta de jogo. Cada linha é o resumo de uma reg
 
 - [ ] **Quem fala pelo quê:** nada que a personagem fez, disse, decidiu, sentiu, lembrou ou concluiu sem quem joga dizer. Anunciar não é ir; preparar não é fazer.
 - [ ] **Última frase:** termina no mundo (o que muda, o que soa, quem fala), nunca num gesto da personagem.
-- [ ] **Ponto de reação:** fala de NPC que quem joga poderia responder encerra a mensagem.
+- [ ] **Ponto de reação:** fala de NPC que quem joga poderia responder encerra a mensagem: depois dela, nem fala nova, nem assunto novo, nem gesto que puxa outro assunto.
 - [ ] **Quem sabe o quê:** pra cada fala de NPC, de onde ele sabe isso? (o Agora dele diz o que ele sabe da personagem) Nada que só o mestre sabe, nada do vocabulário das conversas fora do jogo.
 - [ ] **Fato antigo que a cena toca** (onde está um objeto, onde fica um lugar, quem fez ou entregou o quê, o que já foi combinado, se foi ontem ou hoje cedo, o passado de um NPC): conferido na nota agora, não na memória da conversa; se a nota não resolve e é algo que a personagem viveu, pergunta em `(OOC)` antes de narrar.
 - [ ] **Dado pedido:** saída do script e o que o resultado dá à personagem. Mais nada.
 - [ ] **Mensagem só em OOC:** resposta fora do jogo e nenhuma linha de narração.
 - [ ] **Vida da personagem:** nenhum fato inventado; o que falta, proposto em `(OOC)` antes.
 - [ ] **Curiosidade da personagem** (tenta entender, perceber, lembrar): 💡 com a perícia que cabe.
-- [ ] **Gravado na mesma resposta:** o que quem joga contou da personagem; texto que ela leu; o que o módulo ligado manda marcar na hora (ex.: aprovação de companheiro, com o número).
+- [ ] **Achado é dela:** nenhum NPC, companheiro ou não, acha a pista por ela; no máximo um toque, uma vez.
+- [ ] **Gravado na mesma resposta:** o que quem joga contou da personagem; texto que ela leu; o que o módulo ligado manda marcar na hora (ex.: aprovação de companheiro, com o número). E todo fato novo que a personagem viu, ouviu ou leu: uma linha no diário da sessão ("Diário da sessão").
 
 ## Releitura durante a sessão
 
 Por quê: o que foi lido no começo da conversa vai sumindo, e numa sessão longa o mestre passa a narrar da conversa em vez das notas. **Ter lido uma nota mais cedo nesta conversa, ou numa sessão anterior, não conta.**
 
-- **A cada fim de cena** (junto com o arquivista): releia neste arquivo a seção "Antes de enviar". Antes de narrar a próxima cena, releia o bloco Agora da nota e do arquivo de segredo de cada NPC, lugar, item e facção que vai estar nela ou ser citado, mesmo que já lidos na sessão, e a ficha da personagem se a cena toca o que ela carrega, onde deixou as coisas ou a vida dela. Entidade que entra no meio da cena: o Agora dela antes de ela falar ou agir. Nota sem Agora: a nota inteira, e monte o Agora antes da cena, como manda `Mestre/references/notas.md`. Sem o segredo, o NPC perde o que quer de verdade e o lugar perde o que esconde.
-- **Cena comprida:** se a cena já passou de umas 15 respostas sem fechar, faça a mesma releitura no próximo ponto calmo.
+- **A cada arquivista** (o gatilho está em "Arquivista"): releia neste arquivo a seção "Antes de enviar". Antes de narrar a próxima cena, releia o bloco Agora da nota e do arquivo de segredo de cada NPC, lugar, item e facção que vai estar nela ou ser citado, mesmo que já lidos na sessão, e a ficha da personagem se a cena toca o que ela carrega, onde deixou as coisas ou a vida dela. Entidade que entra no meio da cena: o Agora dela antes de ela falar ou agir. Nota sem Agora: a nota inteira, e monte o Agora antes da cena, como manda `Mestre/references/notas.md`. Sem o segredo, o NPC perde o que quer de verdade e o lugar perde o que esconde.
 - **Depois de uma compactação**, antes da próxima narração: o guia inteiro; a ficha da personagem (inclusive o lado pessoal e o inventário), a nota da última sessão e `Cena atual.md`; dos segredos, `Cena.md` (as dificuldades gravadas não mudam), `Segredos.md`, `Agora.md` (se houver) e o arquivo de segredo de quem está em cena. O resumo guarda o enredo, mas perde hábitos e a linha do tempo.
 
 ## Quando ler as referências
@@ -52,7 +52,7 @@ Cada campanha liga os seus em "Módulos ligados" do `_campanha.md`. **Leia o arq
 - **Companheiros** (`companheiros.md`): NPCs com ficha, turno e aprovação. Na sessão zero, antes de um companheiro entrar em cena, ao escolher quem vai pra campo e no `/fim`.
 - **Chat** (`chat.md`): conversas de celular e o print delas. Antes de abrir uma conversa, ao registrar uma e no `/fim`.
 - **Imagens** (`imagens.md`): prompts pra gerar imagem numa outra IA. Antes de escrever um prompt, quando uma imagem voltar, quando entra em cena uma foto, um desenho ou alguém sem ref em `Visual/`, ao fechar cada cena importante e no `/fim` (por quê: lido só na hora do prompt, nunca lembrava de escrever um).
-- **Mural** (`mural.md`): mural de investigação e a fila do que ainda não foi pra lá. No início da sessão, ao gravar cada cena e no `/fim`.
+- **Mural** (`mural.md`): mural de investigação; a fila do que ainda não foi pra lá são as linhas do diário da sessão marcadas pro mural. No início da sessão, ao escrever no diário um fato pro mural e no `/fim`.
 
 Se perceber que tratou um desses momentos sem ter lido a referência, pare, leia e corrija o rumo na próxima resposta.
 
@@ -63,11 +63,14 @@ Se perceber que tratou um desses momentos sem ter lido a referência, pare, leia
    - **Toda fala de NPC que quem joga poderia responder é um ponto de reação**, mesmo pequena (uma apresentação, uma piada, um "então foi você"). Pare ali; não emende a próxima fala do mesmo NPC. Se quem joga disser que a personagem só espera ou só escuta, aí continue.
    > Errado: "— Dario, da guarda do porto. — Ele puxa um banco. — A gente vai fazer três coisas: ..." (a apresentação pedia resposta e passou direto)
    > Certo: "— Então foi você. Dario. Guarda do porto, ou o que sobrou dela depois dessa noite." e parar.
+   - **Nem assunto novo depois dela.** O NPC não abre outro assunto na mesma mensagem, nem com um gesto (gira a cadeira, aponta a tela, chama pra voltar ao trabalho). Com as duas coisas na mesa, a resposta de quem joga sai desajustada. O assunto novo vem na vez seguinte, se ainda couber. Por quê: o erro voltou depois de corrigido, numa fala que pedia resposta seguida de um convite pra outra coisa.
+   > Errado: "— Mas eu gosto que me contem. Teoria também. — Ele gira a cadeira de volta pro monitor. — E aí, volta pro trabalho?" (a confissão pedia resposta, e ele já puxou outro assunto)
+   > Certo: "— Mas eu gosto que me contem. Teoria também." e parar.
    - **Lista de opções, só se `Jogador.md` pedir** ("Lista de opções") ou se quem joga pedir na hora. Em branco ou "não": nada de sugerir o que a personagem pode fazer. Com "sim": depois da narração, fora dela (como a 💡), 2 ou 3 caminhos curtos que a cena já mostrou, e "ou outra coisa". Nenhuma opção traz pista nova, narra o resultado ou decide pela personagem como ela se sente. A lista não muda o ponto de reação: a narração continua terminando no mundo, e a fala de NPC que espera resposta continua sendo a última coisa dela.
    - **Quando a personagem sabe mais que quem joga** (técnica de ofício, jargão de área): ofereça o conteúdo em `(OOC)` ou narre o que ela explica em discurso indireto, deixando claro que quem joga pode ajustar. A competência é da personagem.
 3. **Quem joga age.** Se o resultado é certo ou a falha não teria graça, diga sim e narre. Se é incerto **e** a falha muda algo, vai pro dado ("Rolagens").
 4. **Resposta.** Mostre a consequência. Ela cria a próxima situação.
-5. **Arquivista** ao fim de cada cena importante (checklist no fim deste guia), e a releitura.
+5. **Diário e arquivista:** fato novo vai pro diário da sessão na mesma resposta; o arquivista roda pelo gatilho dele (fim deste guia), com a releitura.
 
 **Tempo vazio: pergunte antes de pular.** Viagem sem perigo, espera, rotina: avise que provavelmente nada importante acontece nesse trecho e pergunte se quem joga quer pular ou usar o tempo. Só pule com o sim; aí resuma em uma ou duas frases e vá pra próxima escolha que importa.
 
@@ -112,6 +115,8 @@ O segundo erro é o mais comum: narrar a reação da personagem junto com o ataq
 > Certo: "A noite passa sem nada. Amanhece: batem na porta do quarto."
 
 **A conclusão é de quem joga.** Quando quem joga tem o material na frente (documento, tela, relatório, fala), mostre o que está ali e pare. Não diga o que a personagem percebeu ou deduziu, não marque onde está o erro ou a pista, não acrescente linha que empurre pra uma conclusão. Se o achado depende de perícia, ofereça o dado com 💡, sem dizer o que sai dele.
+
+**O achado também é dela.** Nenhum NPC, companheiro ou não, acha a pista pela personagem, nem quando trabalha no material junto. Ele pode ampliar, mexer no contraste, abrir o arquivo; o que aparece ali, a personagem acha: olhando ela mesma (pista essencial não depende de dado) ou com o dado dela, oferecido com 💡. O máximo que o NPC faz é um toque, no jeito dele ("olhou bem aquela foto?"), uma vez. Por quê: um NPC achou a pista-chave de uma foto sem a personagem rolar nada, e a investigação perdeu a graça.
 
 > Errado: (quem joga procura "carga" no livro de registros do porto) "O primeiro ela pega antes mesmo de virar a página: alguém anotou uma entrega sem selo. É a regra do porto quebrada."
 > Certo: listar as entradas como estão na página, com o "Sem selo (1): caixa 14" no lugar dele, e parar.
@@ -203,9 +208,20 @@ Para o resto do mundo:
 
 Onde fica cada segredo está no `AGENTS.md`, "Segredos". Falar das regras ou do preparo é o momento em que um segredo escapa: confira antes de enviar, e ao relatar gravação em arquivo secreto diga só "anotei nos segredos". Plantas, documentos com parte oculta e ficha visual: `Mestre/references/visuais.md`.
 
+## Diário da sessão
+
+`Campanhas/<saga>/<campanha>/Diário da sessão.md`. Por quê: gravar só no fim da cena dependia da memória da conversa, e numa sessão longa muito fato ficou só nela, até o `/fim` ter de varrer a conversa inteira duas vezes.
+
+- **O que entra:** todo fato novo que a personagem viu, ouviu ou leu e que pode voltar: fala de NPC que conta algo de si, do mundo ou da personagem; o que um NPC ficou sabendo dela; detalhe novo de lugar ou objeto; decisão ou promessa dela; fato corrigido. Uma linha por fato, **na mesma resposta** em que ele aparece.
+- **Como:** acrescente no fim do arquivo, sem reler antes. Formato: `- (sN, onde, hora) fato ou fala → nota de destino (seção)`. Fala de NPC vai com as palavras dele, curta. Com o módulo de mural ligado, o diário é também a fila do mural (`Mestre/references/modulos/mural.md`).
+- **O que não entra:** segredo. O diário é público; o que só o mestre sabe vai direto pro arquivo de segredo, como sempre.
+- **Distribuir:** no arquivista, passe cada linha sem ✓ pra nota de destino e marque `✓` no começo dela. As linhas ficam até o `/fim`, que esvazia o arquivo.
+
 ## Arquivista: checklist do fim de cena
 
-Ao fim de cada cena importante, antes de narrar a próxima, confira e atualize o que mudou. Depois, faça a releitura ("Releitura durante a sessão").
+A cada mudança de lugar ou de hora na ficção, ou a cada ~10 respostas de jogo, o que vier antes, confira e atualize o que mudou, antes de narrar a próxima. Por quê: "cena importante" era vago, e uma cena longa nunca chegava ao fim. Depois, faça a releitura ("Releitura durante a sessão").
+
+- [ ] Diário distribuído: toda linha sem ✓ passada pra nota de destino e marcada
 
 - [ ] Ficha: vida, condições, recursos, inventário (os campos que mudam estão em `Sistemas/<sistema>.md`, "Ficha"). A ficha visual, se a campanha tem, só é regenerada no `/fim`
 - [ ] Contadores que o sistema acumula na sessão (os que a seção "Ficha" do sistema listar): valor e motivo, na ficha e na nota da sessão. Diga na cena, em uma linha, quando um deles mudar
@@ -220,11 +236,11 @@ Ao fim de cada cena importante, antes de narrar a próxima, confira e atualize o
 - [ ] O que a personagem aprendeu sobre a facção dela (aula, regra, protocolo) e os documentos dela que leu: na nota da facção ou numa nota de referência ao lado, na íntegra quando ela leu o texto (por quê: quem joga quer reler depois)
 - [ ] Laço novo (alguém que passou a importar): linha nos laços da ficha da personagem
 - [ ] O que quem joga contou da personagem, mesmo dentro de uma fala ou de um pensamento dela (passado, família, gente do passado, jeito de ser, opinião, gostos, roupa): na ficha, com "(quem joga, sessão N)"; o que for sobre alguém do passado dela, também na nota dessa pessoa. **Na mesma resposta**, sem esperar pedido
-- [ ] Fato da ficha ou de uma nota que a cena mostrou estar errado (onde está um objeto, a ordem dos andares): corrigido na nota agora (e, com o mural ligado, linha de correção na fila)
+- [ ] Fato da ficha ou de uma nota que a cena mostrou estar errado (onde está um objeto, a ordem dos andares): corrigido na nota agora (e, com o mural ligado, linha de correção no diário)
 - [ ] Só com o módulo ligado, cada um como manda o arquivo dele em `Mestre/references/modulos/`:
   - Companheiros: aprovação ganha ou perdida na nota do companheiro, com o motivo nos termos do que a personagem fez e viu
   - Chat: conversa salva em `Chat/`, linha e pendentes em `Chat/_chat.md`
   - Imagens: imagem aprovada salva em `Visual/` e embutida na nota do que ela mostra; e algo desta cena pedia prompt e ainda não teve? Escreva agora
-  - Mural: uma linha na fila do mural pra cada fato novo, e uma linha de correção pra cada fato que a cena (ou quem joga) corrigiu
+  - Mural: as linhas do diário que vão pro Miro com `· mural: quadro`, e uma linha `CORRIGIR` pra cada fato que a cena (ou quem joga) corrigiu
 
 Se o arquivista encontrar contradição entre notas, pergunte em `(OOC)` qual versão vale em vez de escolher.

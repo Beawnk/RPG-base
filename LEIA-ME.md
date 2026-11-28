@@ -20,6 +20,7 @@ As regras do mestre estão em **`AGENTS.md`**, na raiz. Abra o assistente **nest
 - **Abrir:** no terminal, entre na pasta do vault e rode `claude`. No aplicativo (aba Code) ou na extensão do editor, escolha esta pasta como projeto.
 - **Instruções:** ele lê o `CLAUDE.md` sozinho, e esse arquivo puxa o `AGENTS.md` inteiro (pela linha `@AGENTS.md`). Se você usa o Claude Code, não apague o `CLAUDE.md`.
 - **Skill:** a de `.claude/skills/mestre/` é encontrada sozinha. Também dá pra chamar com `/mestre`.
+- **Mods:** três mods ligam sozinhos quando você diz que confia na pasta (ver "Mods do Claude Code", abaixo).
 - **Aprovações:** ele pergunta antes de rodar `python` e `git`. Pra não aprovar toda rolagem, escolha a opção de sempre permitir na primeira vez. Isso fica gravado em `.claude/settings.local.json`, que está fora do git.
 - **Pelo celular:** uma sessão nova do Claude Code na web ou no app do Claude roda na nuvem, a partir do repositório (vale o aviso acima). Pra jogar pelo celular com a pasta do seu computador, use o **Remote Control**: abra a sessão no PC com `claude --remote-control` (ou digite `/remote-control` numa sessão já aberta, inclusive no aplicativo e na extensão do VS Code) e continue em claude.ai/code ou no app do Claude. O PC precisa ficar ligado, e o recurso pede login com uma assinatura do Claude (não funciona com chave de API).
 
@@ -58,6 +59,7 @@ Escreva o que a personagem faz, diz, pensa e sente. O mestre responde pelo resto
 - `Jogador.md` — você.
 - `Mestre/` — o ofício do mestre: o guia (como conduzir cena, rolar, preparar), as referências, os módulos e os scripts.
 - `.claude/skills/mestre/` e `.agents/skills/mestre/` — a skill `mestre`, só um atalho pro guia, em duas cópias iguais.
+- `.claude/skills/guarda-dos-segredos/`, `.claude/skills/painel-da-cena/`, `.claude/skills/dados/` — os mods do Claude Code (ver abaixo). Outros assistentes ignoram.
 - `Campanhas/` — as sagas (um universo) e, dentro delas, as campanhas, com personagens, NPCs, lugares, sessões. Dentro de cada saga, a pasta `Segredos/` é só do mestre.
 - `Sistemas/` — um resumo por sistema de RPG. `_modelo.md` é o esqueleto.
 - `Livros de regras/` — seus livros, fora do git.
@@ -74,6 +76,15 @@ Vêm desligados. Cada campanha liga os que quiser, na seção "Módulos ligados"
 - **Mural** — um quadro de investigação no Miro: o mestre põe os fatos, você põe teorias e setas. Só funciona se o seu assistente tiver integração com o Miro.
 
 Também são opcionais as plantas e os documentos em imagem (peça quando quiser), a ficha visual (só existe se alguém escrever um script de ficha pro seu sistema) e a referência de terror, que o mestre só lê em campanha com esse tom.
+
+## Mods do Claude Code: código que roda sozinho
+Só pra quem usa o Claude Code. Três pastas de `.claude/skills/` são **mods**: código (TypeScript) que o Claude Code carrega e roda sozinho quando você abre esta pasta e responde que confia nos arquivos dela ("Do you trust the files in this folder?"). Eles leem só as notas desta pasta e não enviam nada pra lugar nenhum. Outros assistentes ignoram essas pastas. Precisam do Claude Code 2.1.287 ou mais novo.
+
+- **guarda-dos-segredos** — esconde da tela as chamadas de ferramenta que leem ou gravam na pasta `Segredos/` (aparecem só como "🔒 … · lado do mestre") e recusa as gravações que as regras dessa pasta proíbem. Ajuda a não ver segredo por acidente; não esconde o que o mestre escreve na resposta.
+- **painel-da-cena** — um painel ao lado da conversa com a cena atual (onde, quando, quem, perigos) e o estado da sua personagem em barras. O comando `/cena` mostra o mesmo resumo em texto; `/cena widget` passa pra forma compacta.
+- **dados** — o selo: se o mestre citar uma rolagem que não saiu do script, deixar de mostrar uma rolagem feita ou rolar a mesma coisa duas vezes, a resposta não termina até ele corrigir. E o cartão: os dados desenhados embaixo de cada rolagem, no aplicativo.
+
+**Desligar um mod sem apagar:** em `.claude/settings.json` (crie o arquivo se não existir), `{ "enabledPlugins": { "dados@skills-dir": false } }`, com o nome do mod; pra desligar mais de um, um par por mod dentro das chaves. Ou apague a pasta dele. O que cada um faz em detalhe, e como rodar os testes (`claude plugin test .claude/skills/<mod>`), está no `README.md` de cada pasta.
 
 ## Testar e ajustar um sistema
 O resumo em `Sistemas/` é uma leitura do livro, e jogar solo quase sempre pede adaptação. Por isso todo resumo termina na seção **"Ajustes em teste"**:

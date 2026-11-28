@@ -15,15 +15,15 @@ Os passos com a marca **(módulo)** só existem se o módulo está ligado em "M�
    - **Ficha visual, só se a campanha tem script de ficha** (linha "Ficha visual" do `_campanha.md`): o arquivo de dados é o espelho da nota, e a imagem sai dele. Atualize primeiro a nota, depois o arquivo de dados (valores atuais, a data e o momento, ex. "após sessão 3"), regenere com o comando da linha "Ficha visual", abra a imagem e confira antes de gravar. Mande a ficha nova se quem joga usa o celular. Sem script, este item não existe.
 6. **Dificuldades.** Confira a distribuição das dificuldades da sessão contra a escala do sistema: se quase todas caíram no mesmo degrau alto, anote o que corrigir.
 7. **Módulos ligados**, cada um pelo `/fim` do arquivo dele, em `Mestre/references/modulos/`:
-   - **(módulo) Companheiros:** aprovação, quem ficou na base, fichas (`companheiros.md`, "Registro e `/fim`").
+   - **(módulo) Companheiros:** aprovação, quem ficou na base, fichas, NPC que ficou importante e vira companheiro (`companheiros.md`, "Registro e `/fim`").
    - **(módulo) Chat:** toda conversa salva e indexada; mensagem pendente de quem agiu fora de cena (`chat.md`, "`/fim`").
    - **(módulo) Imagens:** imagens da sessão contra o mínimo de `Jogador.md` (`imagens.md`, "Na cena e no `/fim`").
-   - **(módulo) Mural:** colocar a fila inteira (fatos novos e correções) e arrumar o To-do (`mural.md`, "`/fim`: colocar a fila").
+   - **(módulo) Mural:** colocar no Miro as linhas do diário com `· mural:` (fatos novos e correções) e arrumar o To-do (`mural.md`, "`/fim`: colocar a fila").
 8. **Avaliação** (opcional; quem joga pode pular): peça nota de 0 a 10 e o porquê pra sessão, história, interações, ambientação, narração e testes. Grave nas palavras de quem joga em "Avaliação de quem joga" na nota da sessão, sem suavizar, e escreva uma linha do que o mestre leva pra próxima. No início da sessão seguinte, releia essa parte. Crítica que aparece em duas sessões vira proposta de mudança no guia do mestre (ou `Regra:`), que só entra com o sim de quem joga.
 9. **Sistema** (uma pergunta; quem joga pode pular): o que funcionou e o que não funcionou nas regras nesta sessão? Grave a resposta em "Ajustes em teste" de `Sistemas/<sistema>.md`: o que mudou na regra, por quê, em que sessão foi testado e o resultado. Se a resposta pede mudança de regra, proponha em modo colaborador; só entra com o sim de quem joga, como `Regra:`.
 10. **Mapa do vault:** atualize "Estado atual" no `_contexto.md` (onde a campanha parou, o que mudou nas regras e no guia), sem pedir. Atualize também "Estado geral" no `_campanha.md` e a linha do tempo no `_saga.md`. Confira também se algum arquivo ou pasta de tipo novo desta sessão ficou fora do mapa.
 11. **Patch notes:** se nesta sessão mudou alguma regra (`Regra:`, regra nova, alterada ou retirada) ou a arquitetura do vault ou das notas, confira se entrou no patch note do dia. `Cheat:`, retcon e correção de conteúdo não entram (`AGENTS.md`, "Patch notes").
-12. **Git**, se o vault usa: commit + push.
+12. **Diário e git.** Esvazie o diário da sessão (tudo já distribuído e, com o mural, já no Miro), deixando só o cabeçalho. Depois, se o vault usa git: commit + push.
 
 ## Checagem de consistência
 
@@ -32,7 +32,7 @@ Em todo `/fim` (passo 0) e quando quem joga pedir, revise sem criar canon novo:
 - nome ou fato contraditório entre notas
 - o que um NPC contou do próprio passado nesta sessão bate com a linha do tempo dele nos segredos? Detalhe novo entrou nela?
 - NPC, lugar ou item citado em jogo sem nota (qualquer um com nome e chance de voltar, inclusive família da personagem)
-- o que foi narrado e não está em nota nenhuma: fala em que um NPC conta algo de si ou do mundo, texto lido em cena, ambiente novo (um banheiro, uma copa)
+- linha do diário da sessão sem ✓ (não distribuída); e, só do trecho depois da última distribuição, o que foi narrado e não entrou no diário: fala em que um NPC conta algo de si ou do mundo, texto lido em cena, ambiente novo (um banheiro, uma copa). A conversa antes disso não se varre: o diário cobre
 - arquivo de segredo de entidade com "fazendo agora" ou "próximo passo" de uma sessão atrás
 - **notas de entidade de quem apareceu na sessão** (`Mestre/references/notas.md`): o bloco Agora, o da nota e o do segredo, bate com o resto da nota? A linha "Atualizado" está em dia? Promessa cumprida, horário que passou ou fato que mudou estão marcados como vencidos? Linha de "O que sabe" de cena em que ele não estava? Fato da nota da sessão ou do chat que não chegou à nota dele? Entidade sem Agora que deve aparecer na próxima sessão: monte agora
 - o bloco Agora da ficha da personagem: bate com o resto da ficha e com a sessão? "Quem sabe o quê dela" ganhou quem soube de algo nesta sessão?
@@ -48,6 +48,6 @@ Em todo `/fim` (passo 0) e quando quem joga pedir, revise sem criar canon novo:
 - ficha que não bate com o que aconteceu
 - **(módulo) Companheiros:** a tabela do núcleo bate com os planos e com as notas de quem já apareceu? No Histórico da nota, o motivo de cada aprovação está nos termos do que a personagem fez e viu, sem palavra do plano dele?
 - **(módulo) Chat:** conversa de celular sem registro em `Chat/`
-- **(módulo) Mural:** fato que a personagem viu, leu ou ouviu e não está no mural nem na fila de `Mural.md`; fato corrigido nas notas (retcon, correção de quem joga) sem linha de correção na fila
+- **(módulo) Mural:** fato que a personagem viu, leu ou ouviu e não está no mural nem no diário com `· mural:`; fato corrigido nas notas (retcon, correção de quem joga) sem linha `CORRIGIR` no diário
 
 Reporte em `(OOC)`. Corrija só erro óbvio de registro. Contradição de história: pergunte qual versão vale.

@@ -10,8 +10,10 @@ As regras de como mestrar estão no `AGENTS.md`. Este arquivo é o mapa: onde ca
 (raiz do vault)
 ├── LEIA-ME.md              pra quem nunca viu o vault: o que é, primeiro uso, como jogar (vem com a cópia exportada)
 ├── AGENTS.md               regras do mestre (valem pra todas as campanhas). É o nome que a maioria dos assistentes de IA lê sozinha
-├── CLAUDE.md               ponte pro AGENTS.md. Abaixo da marca "Só deste vault" pode ter o que só vale pro Claude Code aqui (não é exportado)
-├── .claude/skills/mestre/  skill `mestre`: um atalho que manda ler o guia do mestre. O conteúdo fica em Mestre/, não aqui. A cópia exportada leva a mesma skill também em .agents/skills/mestre/, pro Codex
+├── CLAUDE.md               ponte pro AGENTS.md e instruções dos mods do Claude Code ("Mods do Claude Code"). Abaixo da marca "Só deste vault" pode ter o que só vale pro Claude Code aqui (não é exportado)
+├── .claude/skills/
+│   ├── mestre/             skill `mestre`: um atalho que manda ler o guia do mestre. O conteúdo fica em Mestre/, não aqui. A cópia exportada leva a mesma skill também em .agents/skills/mestre/, pro Codex
+│   └── guarda-dos-segredos/  painel-da-cena/  dados/   mods, só do Claude Code (código que ele carrega sozinho com a pasta confiável; outras ferramentas ignoram), cada um com README.md e testes (`claude plugin test <pasta>`). Vela as chamadas que tocam Segredos/ e recusa gravação proibida lá; painel com a cena atual e as barras da ficha (`/cena`); confere as rolagens do rolar.py e desenha os dados
 ├── .exportar/              só no vault-fonte: o script que exporta o núcleo pra cópia neutra e os arquivos que só existem nela
 ├── Jogador.md              quem joga: nome, pronomes, por onde joga, quem rola os dados, lista de opções, preferências, estilo de imagem
 ├── _contexto.md            este mapa
@@ -43,7 +45,8 @@ As regras de como mestrar estão no `AGENTS.md`. Este arquivo é o mapa: onde ca
             ├── _campanha.md     premissa, tom, limites, dificuldade aberta ou secreta, módulos ligados, regras da casa desta campanha
             ├── Cena atual.md    só a cena de agora: onde, quando, quem, ameaças
             ├── Linhas abertas.md missões, mistérios, promessas, ameaças em aberto
-            ├── Mural.md         módulo de mural: link, quadros, regras e a fila do que ainda não foi pro Miro
+            ├── Diário da sessão.md  um fato novo por linha, na mesma resposta em que aparece; distribuído pras notas no fim de cena, esvaziado no `/fim` (com o mural, é também a fila dele)
+            ├── Mural.md         módulo de mural: link, quadros, regras
             ├── Investigação.md  opcional: índice do que a personagem já achou e sabe, por assunto, apontando pra nota onde cada fato está inteiro
             ├── Regras visuais.md  regras de mapa, planta e documentos da campanha, lidas quando o gatilho acontece
             ├── Missões/         uma ficha de investigação por missão (template Missão)
@@ -59,7 +62,7 @@ Cada regra e cada lição aprendida em jogo mora numa camada só. É o que deixa
 
 | Camada | Onde fica | O que guarda |
 |---|---|---|
-| Núcleo | `AGENTS.md`, `Mestre/`, `Templates/`, `Sistemas/_modelo.md`, `.claude/skills/mestre/` | como mestrar, em qualquer sistema e campanha |
+| Núcleo | `AGENTS.md`, `Mestre/`, `Templates/`, `Sistemas/_modelo.md`, `.claude/skills/` (a skill `mestre` e os mods) | como mestrar, em qualquer sistema e campanha |
 | Sistema | `Sistemas/<sistema>.md`, `Sistemas/scripts/` | regras do livro, escala de dificuldade, ficha, ajustes em teste |
 | Quem joga | `Jogador.md` | nome, pronomes, por onde joga, preferências, estilo de imagem |
 | Campanha | `_saga.md`, `_campanha.md` e as notas da saga | regras da casa, combinados, fatos e exemplos daquela história |
