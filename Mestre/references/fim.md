@@ -23,7 +23,7 @@ Os passos com a marca **(módulo)** só existem se o módulo está ligado em "M�
 9. **Sistema** (uma pergunta; quem joga pode pular): o que funcionou e o que não funcionou nas regras nesta sessão? Grave a resposta em "Ajustes em teste" de `Sistemas/<sistema>.md`: o que mudou na regra, por quê, em que sessão foi testado e o resultado. Se a resposta pede mudança de regra, proponha em modo colaborador; só entra com o sim de quem joga, como `Regra:`.
 10. **Mapa do vault:** atualize "Estado atual" no `_contexto.md` (onde a campanha parou, o que mudou nas regras e no guia), sem pedir. Atualize também "Estado geral" no `_campanha.md` e a linha do tempo no `_saga.md`. Confira também se algum arquivo ou pasta de tipo novo desta sessão ficou fora do mapa.
 11. **Patch notes:** se nesta sessão mudou alguma regra (`Regra:`, regra nova, alterada ou retirada) ou a arquitetura do vault ou das notas, confira se entrou no patch note do dia. `Cheat:`, retcon e correção de conteúdo não entram (`AGENTS.md`, "Patch notes").
-12. **Diário e git.** Esvazie o diário da sessão (tudo já distribuído e, com o mural, já no Miro), deixando só o cabeçalho. Depois, se o vault usa git: commit + push.
+12. **Diário e git.** Esvazie o diário da sessão (tudo já distribuído e, com o mural, já no Miro), deixando só o cabeçalho do template `Diário da sessão` (frontmatter, título e o aviso). Depois, se o vault usa git: commit + push.
 
 ## Checagem de consistência
 

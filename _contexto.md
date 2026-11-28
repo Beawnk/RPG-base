@@ -45,7 +45,7 @@ As regras de como mestrar estão no `AGENTS.md`. Este arquivo é o mapa: onde ca
             ├── _campanha.md     premissa, tom, limites, dificuldade aberta ou secreta, módulos ligados, regras da casa desta campanha
             ├── Cena atual.md    só a cena de agora: onde, quando, quem, ameaças
             ├── Linhas abertas.md missões, mistérios, promessas, ameaças em aberto
-            ├── Diário da sessão.md  um fato novo por linha, na mesma resposta em que aparece; distribuído pras notas no fim de cena, esvaziado no `/fim` (com o mural, é também a fila dele)
+            ├── Diário da sessão.md  um fato novo por linha (embaixo do cabeçalho do template), na mesma resposta em que aparece; distribuído pras notas no fim de cena, esvaziado no `/fim` (com o mural, é também a fila dele)
             ├── Mural.md         módulo de mural: link, quadros, regras
             ├── Investigação.md  opcional: índice do que a personagem já achou e sabe, por assunto, apontando pra nota onde cada fato está inteiro
             ├── Regras visuais.md  regras de mapa, planta e documentos da campanha, lidas quando o gatilho acontece
@@ -96,7 +96,7 @@ Tudo o que quem joga não pode ver mora numa pasta só por saga, `Campanhas/<sag
   campanha: <nome>
   status: ativo | morto | desaparecido | destruido | resolvido
   ```
-  NPC e facção também têm `atitude: aliado | amigável | neutro | hostil` (é só um rótulo de como o NPC trata a personagem; não tem nada a ver com a aprovação dos companheiros); companheiro (módulo) usa `aprovacao` (-50 a 100) e `papel: principal | opcional`. Os arquivos fixos usam `tipo: saga | segredos-saga | campanha | cena | linhas | segredos | segredo | sessao | chat | chat-indice` (`segredo` é o arquivo de segredo de uma entidade), e a personagem de quem joga `tipo: personagem`. Toda nota tem `saga:`; `campanha:` é a campanha da nota (nas entidades, a campanha em que apareceu primeiro).
+  NPC e facção também têm `atitude: aliado | amigável | neutro | hostil` (é só um rótulo de como o NPC trata a personagem; não tem nada a ver com a aprovação dos companheiros); companheiro (módulo) usa `aprovacao` (-50 a 100) e `papel: principal | opcional`. Os arquivos fixos usam `tipo: saga | segredos-saga | campanha | cena | linhas | diario | segredos | segredo | sessao | chat | chat-indice` (`segredo` é o arquivo de segredo de uma entidade), e a personagem de quem joga `tipo: personagem`. Toda nota tem `saga:`; `campanha:` é a campanha da nota (nas entidades, a campanha em que apareceu primeiro).
 - Cada nota começa com 1–2 linhas do essencial; detalhes depois.
 - No Obsidian, vale pôr a pasta de segredos de cada saga em Configurações → Arquivos e links → Arquivos excluídos, pra busca e o seletor rápido não mostrarem trechos dela.
 - Os arquivos fixos (`_campanha`, `Cena atual`, `Linhas abertas`) têm o mesmo nome em toda campanha. Pra linkar um deles, use o caminho: `[[Campanhas/<saga>/<campanha>/Cena atual|Cena atual]]`. Arquivo de segredo nunca se linka: quando precisar citar um, escreva o caminho entre crases. A personagem de quem joga tem nota com o nome dela em `Personagens/`.
@@ -114,5 +114,5 @@ Tudo o que quem joga não pode ver mora numa pasta só por saga, `Campanhas/<sag
 - **Sistemas resumidos:** nenhum. `Sistemas/_modelo.md` é o esqueleto.
 - **Sessões jogadas:** nenhuma.
 - **Regras que mudaram:** nenhuma ainda. Registre aqui, por sessão, o que mudou nas regras da casa e no guia.
-- Templates: Saga (vira o `_saga.md`), Segredos da saga, Campanha (vira o `_campanha.md`), Personagem, Cena atual, Linhas abertas, Segredos, Cena (segredos), Segredo de entidade, Missão (ficha de investigação), Segredo de missão, NPC, Lugar, Item, Facção, Sessão; dos módulos: Companheiro (NPC com ficha e turno), Chat (uma conversa) e Chat índice (vira o `Chat/_chat.md`). Placeholders `{{title}}`/`{{date:YYYY-MM-DD}}` e `<...>`: o mestre troca pelos valores ao criar notas. No Obsidian, a pasta de templates já está apontada em `.obsidian/templates.json`.
+- Templates: Saga (vira o `_saga.md`), Segredos da saga, Campanha (vira o `_campanha.md`), Personagem, Cena atual, Linhas abertas, Diário da sessão, Segredos, Cena (segredos), Segredo de entidade, Missão (ficha de investigação), Segredo de missão, NPC, Lugar, Item, Facção, Sessão; dos módulos: Companheiro (NPC com ficha e turno), Chat (uma conversa) e Chat índice (vira o `Chat/_chat.md`). Placeholders `{{title}}`/`{{date:YYYY-MM-DD}}` e `<...>`: o mestre troca pelos valores ao criar notas. No Obsidian, a pasta de templates já está apontada em `.obsidian/templates.json`.
 - Guia do mestre em `Mestre/`, baseado em pesquisa sobre ofício de mestre (Alexandrian, Dungeon World, Blades in the Dark, Sly Flourish, estudos sobre LLM como mestre). Decisões de base: ameaças ficam em `Segredos.md`, sem oráculo, todo segredo na pasta `Segredos/` da saga (nenhum em nota pública). A pesquisa completa está em `Referências/Ofício de mestre em RPG solo.md`.

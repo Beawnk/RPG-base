@@ -23,8 +23,11 @@ const NOME = 'guarda-dos-segredos'
 const PASTA = /(^|\/)Campanhas\/[^/]+\/Segredos\//
 
 // Um caminho da pasta citado em qualquer texto: comando, busca, saída, JSON
-// (onde a barra invertida vem dobrada). O nome da saga pode ter espaço.
-const CITA = /Campanhas[\\/]+[^\\/"\r\n]+[\\/]+Segredos[\\/]/
+// (onde a barra invertida vem dobrada). O nome da saga pode ter espaço, mas
+// não "<" nem ">": `Campanhas/<saga>/Segredos/` é o caminho de exemplo que as
+// notas públicas (AGENTS.md, _contexto.md) usam pra explicar onde fica a pasta,
+// e nenhuma pasta de verdade pode ter esses sinais no nome (o Windows recusa).
+const CITA = /Campanhas[\\/]+[^\\/"\r\n<>]+[\\/]+Segredos[\\/]/
 
 // Ferramentas que agem sobre um arquivo só: decide-se pelo caminho dele, não
 // pelo conteúdo (uma nota pública que só explica onde fica a pasta continua

@@ -210,12 +210,12 @@ Onde fica cada segredo está no `AGENTS.md`, "Segredos". Falar das regras ou do 
 
 ## Diário da sessão
 
-`Campanhas/<saga>/<campanha>/Diário da sessão.md`. Por quê: gravar só no fim da cena dependia da memória da conversa, e numa sessão longa muito fato ficou só nela, até o `/fim` ter de varrer a conversa inteira duas vezes.
+`Campanhas/<saga>/<campanha>/Diário da sessão.md`, feito do template `Diário da sessão` junto com a campanha (`Mestre/references/preparo.md`, sessão zero; em campanha que ainda não tem, crie antes da primeira linha). Por quê: gravar só no fim da cena dependia da memória da conversa, e numa sessão longa muito fato ficou só nela, até o `/fim` ter de varrer a conversa inteira duas vezes.
 
 - **O que entra:** todo fato novo que a personagem viu, ouviu ou leu e que pode voltar: fala de NPC que conta algo de si, do mundo ou da personagem; o que um NPC ficou sabendo dela; detalhe novo de lugar ou objeto; decisão ou promessa dela; fato corrigido. Uma linha por fato, **na mesma resposta** em que ele aparece.
-- **Como:** acrescente no fim do arquivo, sem reler antes. Formato: `- (sN, onde, hora) fato ou fala → nota de destino (seção)`. Fala de NPC vai com as palavras dele, curta. Com o módulo de mural ligado, o diário é também a fila do mural (`Mestre/references/modulos/mural.md`).
+- **Como:** acrescente no fim do arquivo, embaixo do cabeçalho, sem reler antes. Formato: `- (sN, onde, hora) fato ou fala → nota de destino (seção)`. Fala de NPC vai com as palavras dele, curta. Com o módulo de mural ligado, o diário é também a fila do mural (`Mestre/references/modulos/mural.md`).
 - **O que não entra:** segredo. O diário é público; o que só o mestre sabe vai direto pro arquivo de segredo, como sempre.
-- **Distribuir:** no arquivista, passe cada linha sem ✓ pra nota de destino e marque `✓` no começo dela. As linhas ficam até o `/fim`, que esvazia o arquivo.
+- **Distribuir:** no arquivista, passe cada linha sem ✓ pra nota de destino e marque `✓` no começo dela. As linhas ficam até o `/fim`, que apaga todas e deixa só o cabeçalho do template.
 
 ## Arquivista: checklist do fim de cena
 

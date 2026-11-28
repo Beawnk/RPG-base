@@ -8,6 +8,8 @@ Tudo o que é secreto numa saga mora em `Campanhas/<saga>/Segredos/` (`AGENTS.md
 - **Esconde** a linha de toda chamada que lê, grava ou cita um caminho dessa pasta. Ela aparece só como `🔒 <ferramenta> · lado do mestre`, no terminal, no app e no celular. O mestre continua lendo tudo: muda só o que se desenha.
 - **Recusa, antes de gravar**, o que o `AGENTS.md` proíbe na pasta: wikilink (`[[ ]]`) num arquivo de segredo; arquivo novo em `Entidades/` sem a nota pública da entidade (em `NPCs/`, `Lugares/`, `Itens/` ou `Facções/`) ou fora do formato `<Nome> (segredo).md`; plano de companheiro ou de missão com nome em vez de número.
 
+O caminho de exemplo `Campanhas/<saga>/Segredos/`, que as notas públicas usam pra explicar onde fica a pasta, não conta: uma busca ou um diff no `AGENTS.md` continua visível. Nenhuma pasta de verdade tem `<` ou `>` no nome, então o que é de uma saga real continua velado, mesmo quando aparece na mesma saída que o exemplo.
+
 Não guarda nem envia nada: decide só pelo caminho e pelo texto de cada chamada.
 
 ## Como liga

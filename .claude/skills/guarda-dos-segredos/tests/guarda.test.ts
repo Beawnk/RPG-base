@@ -91,6 +91,28 @@ test('comando de shell que cita a pasta some', async ($, on) => {
   await ui.unmount()
 })
 
+// O caminho de exemplo que as notas públicas usam pra explicar onde fica a pasta.
+const EXEMPLO = 'AGENTS.md:80: o lado oculto dela, `Campanhas/<saga>/Segredos/<campanha>/Cena.md`'
+
+test('o caminho de exemplo não grava cadeado no resultado', async ($, on) => {
+  on('tool.call', () => ({ result: { stdout: EXEMPLO, stderr: '' } }))
+  const r: any = await $.tool.call({ tool: 'Bash', command: 'grep -n Cena AGENTS.md' } as never)
+  expect(r.result.stdout).toBe(EXEMPLO)
+  expect(r.context).toBeUndefined()
+})
+
+test('o caminho de exemplo não vela a linha; o de verdade, na mesma saída, vela', async ($, on) => {
+  motor(on)
+  const exemplo = EXEMPLO
+  const so = await $.ui.mount({ ...LINHA('Bash', { command: 'grep -n Cena AGENTS.md' }, { stdout: exemplo }), surface: 'desktop' })
+  expect((await so.find({ type: 'Text' }))?.text).toBe('linha do motor')
+  await so.unmount()
+
+  const junto = await $.ui.mount({ ...LINHA('Bash', { command: 'grep -rn Cena .' }, { stdout: `${exemplo}\nCampanhas/Saga Teste/Segredos/Campanha/Cena.md:3: x` }), surface: 'desktop' })
+  expect((await junto.find({ type: 'Text' }))?.text).toBe('🔒 Bash · lado do mestre')
+  await junto.unmount()
+})
+
 test('grupo de leituras com um segredo vira uma linha velada', async ($, on) => {
   motor(on)
   const chamada = (file_path: string) => ({ tool: 'Read', input: { file_path }, isRunning: false, isErrored: false, isInterrupted: false })
