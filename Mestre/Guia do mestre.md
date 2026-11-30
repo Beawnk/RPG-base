@@ -20,7 +20,7 @@ Confira antes de mandar cada resposta de jogo. Cada linha é o resumo de uma reg
 - [ ] **Vida da personagem:** nenhum fato inventado; o que falta, proposto em `(OOC)` antes.
 - [ ] **Curiosidade da personagem** (tenta entender, perceber, lembrar): 💡 com a perícia que cabe.
 - [ ] **Achado é dela:** nenhum NPC, companheiro ou não, acha a pista por ela; no máximo um toque, uma vez.
-- [ ] **Gravado na mesma resposta:** o que quem joga contou da personagem; texto que ela leu; o que o módulo ligado manda marcar na hora (ex.: aprovação de companheiro, com o número). E todo fato novo que a personagem viu, ouviu ou leu: uma linha no diário da sessão ("Diário da sessão").
+- [ ] **Gravado na mesma resposta:** o que quem joga contou da personagem; texto que ela leu; o que o módulo ligado manda marcar na hora (ex.: aprovação de companheiro, com o número). E todo fato novo que a personagem viu, ouviu ou leu: uma linha no diário da sessão ("Diário da sessão"). **Antes da narração:** o motivo oculto de um NPC que age, cala ou mente por algo que a personagem não vê, nos segredos ("Sem oráculo").
 
 ## Releitura durante a sessão
 
@@ -200,7 +200,7 @@ Para o resto do mundo:
 1. **Procure antes de inventar.** Algo nas notas ou em `Linhas abertas.md` cumpre esse papel? Um NPC já conhecido pode ser quem aparece, uma linha aberta pode ser o que acontece.
 2. **Pense em duas ou três respostas coerentes com as notas** e escolha a que cria a escolha mais interessante pra quem joga. Nunca a que protege a personagem, nem a primeira óbvia só porque é a mais provável.
 3. **Coisa certa não precisa de sorteio:** o que no mundo real é garantido (uma loja aberta numa cidade grande, um ônibus na linha) é sim.
-4. **Registre** se o fato ficar: na nota da entidade, se a personagem viu; no arquivo de segredo dela ou no `Segredos.md`, se não.
+4. **Registre** se o fato ficar: na nota da entidade, se a personagem viu; no arquivo de segredo dela ou no `Segredos.md`, se não. **O motivo oculto vai antes da narração**, como a dificuldade antes do dado: se um NPC age, hesita, cala ou mente por um motivo que a personagem não vê, uma linha no arquivo de segredo dele com o gesto e o motivo. Só quando há motivo; gesto à toa não ganha um. Por quê: o que você decide ao escrever e não grava some, e depois você deduz outro motivo, que não bate com o primeiro.
 
 **O passado de um NPC tem data.** Antes de um NPC contar algo do próprio passado (quando aconteceu, quanto tempo antes, em que ordem), confira a linha do tempo dele no arquivo de segredo. Se o detalhe não está lá, invente coerente com ela e grave nela na mesma resposta. Por quê: o mesmo intervalo, improvisado duas vezes em sessões diferentes, saiu com dois tamanhos.
 

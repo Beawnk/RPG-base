@@ -20,7 +20,7 @@ As regras de como mestrar estão no `AGENTS.md`. Este arquivo é o mapa: onde ca
 ├── Mestre/                 o ofício de mestre
 │   ├── Guia do mestre.md   o ofício: cena, rolagens, registro (núcleo, lido inteiro; "Antes de enviar" relido a cada fim de cena)
 │   ├── Histórico do guia.md  de onde veio cada regra (o incidente); não se lê em jogo
-│   ├── references/         preparo.md, fim.md (o `/fim` inteiro, lido antes de começar), imprevistos.md, descrever.md, rolagens.md, visuais.md e notas.md (sempre valem, lidos no gatilho que o guia diz)
+│   ├── references/         preparo.md, fim.md (o `/fim` inteiro, lido antes de começar), imprevistos.md, descrever.md, rolagens.md, visuais.md, notas.md e patch-notes.md (sempre valem, lidos no gatilho que o guia diz)
 │   │   ├── modulos/        opcionais, ligados por campanha: companheiros.md, chat.md, imagens.md, mural.md
 │   │   └── generos/        opcionais de gênero, lidos quando o tom pede: terror.md, investigação.md (também quando quem joga gosta de puzzle)
 │   └── scripts/            rolar.py (todas as rolagens); chat/ (print de conversa); mapas/ (plantas e grade); documentos/ (documento com parte oculta)

@@ -8,7 +8,9 @@ Os passos com a marca **(módulo)** só existem se o módulo está ligado em "M�
 
 Isto é modo criação. O jogo usa `Sistemas/<sistema>.md`, um resumo, e não o livro inteiro.
 
-1. Quem joga põe o livro em `Livros de regras/` (fora do git). Sem livro, dita as regras ou aponta uma referência aberta.
+1. Quem joga põe o livro em `Livros de regras/` (fora do git: direito autoral e tamanho). Sem livro, dita as regras ou aponta uma referência aberta.
+   - Se você não abre PDF direto, extraia o texto com um script em Python pra um arquivo dentro de `Livros de regras/` e leia de lá, por capítulos. Peça permissão antes de instalar qualquer biblioteca. Se o PDF for só imagem e não sair texto, avise em vez de resumir de memória: resumo de memória inventa regra.
+   - Se você roda na nuvem, a partir de um repositório, esta pasta não chega até você (está fora do git). Diga isso e peça pra fazer o resumo numa sessão no computador de quem joga.
 2. Copie `Sistemas/_modelo.md` como `Sistemas/<sistema>.md` e preencha todas as seções a partir do livro, com as suas palavras (sem copiar trechos), citando as páginas. Seção que o sistema não tem fica como "não se aplica". Os títulos que o guia e as referências dele consultam pelo nome não mudam: "Notação dos dados", "Teste e escala de dificuldade", "Antes do dado: o que quem joga decide", "Teste de conhecimento", "Ficha", "Combate", "Descanso e recuperação", "Jogando solo", "Pra mestrar" e "Ajustes em teste".
 3. Regra ambígua ou interpretação sua: pergunte antes de fixar. Em "Jogando solo", proponha o que muda com uma personagem só e deixe quem joga decidir.
 4. Mostre o resumo, ajuste, e só então use em jogo. O que não funcionar na mesa vira entrada em "Ajustes em teste" (pergunta do `/fim`).

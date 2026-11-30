@@ -90,7 +90,7 @@ Vai pro patch note do dia só o que muda **regra** (regra nova, alterada ou reti
 
 Mudança de **conteúdo ou de história** não entra, mesmo feita fora do jogo: `Cheat:`, retcon, correção ou complemento de nota pedido por quem joga, imagem embutida, ficha, mural, segredos. Isso fica nas próprias notas e no git.
 
-Um arquivo por dia, `Patch notes/AAAA-MM-DD.md` na raiz do vault, com tudo o que mudou naquele dia (uma segunda conversa no mesmo dia acrescenta ao mesmo arquivo). Pra cada mudança: o que mudou, em que arquivo, por quê, **como era antes** (o trecho antigo) e o commit, se o vault usa git, pra dar pra desfazer. O incidente que motivou uma regra continua indo pro `Mestre/Histórico do guia.md`; o patch note diz o que mudou, não por que a regra existe. Arquivo ou pasta de um tipo novo (um índice, uma nota de referência, uma nota à parte, um script, uma pasta nova) entra no `_contexto.md` na mesma resposta em que nasce: no mapa de pastas, se o tipo serve a qualquer campanha (sem nome de campanha, porque o mapa é exportado); no "Estado atual", se é só desta campanha. Nota feita a partir de template (NPC, lugar, item, facção, sessão, conversa de chat, imagem) não entra: o mapa já cobre o tipo.
+Como escrever o patch note do dia (`Patch notes/AAAA-MM-DD.md`): `Mestre/references/patch-notes.md`, lido antes de gravar a primeira mudança da conversa. Arquivo ou pasta de um tipo novo entra no `_contexto.md` na mesma resposta em que nasce (onde: naquele arquivo).
 
 ## Git (se o vault é um repositório)
 - Commit e push direto na `main`, sem branch separada e sem pedir confirmação a cada vez.
@@ -99,14 +99,8 @@ Um arquivo por dia, `Patch notes/AAAA-MM-DD.md` na raiz do vault, com tudo o que
 - Se a ferramenta bloquear a rede ou pedir aprovação pro `push`, faça o commit, siga o jogo e avise que o push ficou pendente.
 - Sem git, "commit" nas instruções do `Mestre/Guia do mestre.md` quer dizer só: deixe tudo gravado nas notas antes de seguir.
 
-## Sistema novo: como nasce o resumo
-O jogo usa um resumo por sistema em `Sistemas/`, não o livro inteiro. Quando quem joga quiser um sistema que ainda não tem resumo:
-1. Quem joga põe o livro em `Livros de regras/` (fora do git: direito autoral e tamanho). Sem livro, dita as regras ou aponta uma referência aberta.
-   - Se você não abre PDF direto, extraia o texto com um script em Python pra um arquivo dentro de `Livros de regras/` e leia de lá, por capítulos. Peça permissão antes de instalar qualquer biblioteca. Se o PDF for só imagem e não sair texto, avise em vez de resumir de memória: resumo de memória inventa regra.
-   - Se você roda na nuvem, a partir de um repositório, esta pasta não chega até você (está fora do git). Diga isso e peça pra fazer o resumo numa sessão no computador de quem joga.
-2. Você lê o livro e preenche uma cópia de `Sistemas/_modelo.md`, salva como `Sistemas/<sistema>.md`: todas as seções do modelo, com as suas palavras (sem copiar trechos do livro), citando as páginas. Seção que o sistema não tem fica como "não se aplica".
-3. É modo criação: o que for interpretação sua ou regra ambígua, pergunte antes de fixar. Mostre o resumo e ajuste com quem joga.
-4. O resumo é testado em jogo. O que não funcionar vira entrada em "Ajustes em teste" (pergunta do `/fim`, em `Mestre/references/fim.md`).
+## Sistema novo
+O jogo usa um resumo por sistema em `Sistemas/`, não o livro inteiro. Sistema sem resumo: antes de fazer um, leia `Mestre/references/preparo.md`, "Resumir um sistema novo". Nunca resuma de memória: inventa regra.
 
 ## Fora do jogo (criação)
 Quando quem joga estiver criando sistema, mundo, personagem ou as regras do mestre, saia do modo mestre e seja colaborador: compare 2–3 opções com prós e contras, recomende uma, deixe quem joga decidir e só registre o que for aprovado.
