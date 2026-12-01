@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import {
-  aviso, citacaoExiste, confirmados, conferirFeitos, depoisDoFim, emJogo, pastaDoCaminho, enxugarFicha, escreverRevisao, juntar, lerLista, lerRevisao, norm, pastaDaCampanha, pedacos,
-  porRever, precisaDeRegistro, registrada, resumoDe, rolagens, semVisto, situacaoTexto,
+  abriu, arquivou, aviso, campanhaLida, citacaoExiste, confirmados, conferirFeitos, depoisDoFim, emJogo, pastaDoCaminho, enxugarFicha, escreverRevisao, gravou, juntar, leCena, lerLista, lerRevisao, norm, pastaDaCampanha, pedacos,
+  porRever, precisaDeRegistro, registrada, resumoDe, rolagens, semVisto, situacaoTexto, vezes,
 } from '../hooks/regras'
 import type { Achado, Mensagem, Uso } from '../hooks/regras'
 
@@ -141,14 +141,13 @@ test('o /check e o aviso não levam fato nem nome', () => {
 
 // --- O mod inteiro, com um vault e um modelo de mentira ---
 
-function motor(on: any, mensagens: () => Mensagem[], arquivos: Map<string, string>, responde: (system: string, prompt: string) => string) {
+function motor(on: any, mensagens: () => Mensagem[], arquivos: Map<string, string>, responde: (system: string, prompt: string) => string, cofre = new Map<string, unknown>()) {
   // O mod deduz o vault pela própria pasta; aqui, todo caminho vale como do vault de mentira.
   const dir = (p: string) => p.replace(/\\/g, '/').replace(/^.*?(?=Campanhas(\/|$))/, `${V}/`).replace(/\/$/, '')
   on('session.messages', () => ({ value: mensagens() as never }))
   on('session.id', () => ({ value: 's1' }))
   on('session.cwd', () => ({ value: V }))
   on('clock.now', () => ({ value: 0 }))
-  const cofre = new Map<string, unknown>()
   on('store.get', (_: unknown, e: any) => ({ value: cofre.get(e.key) }))
   on('store.set', (_: unknown, e: any) => (cofre.set(e.key, e.value), { value: undefined }))
   on('fs.read', (_: unknown, e: any) => {
@@ -214,6 +213,7 @@ test('depois do arquivista: acha, confere, grava velado e avisa uma vez, sem con
   expect(r2.additionalContext).toBeUndefined()
   const c: any = await $.command.run({ command: 'check', args: '' } as never)
   expect(c.text).toContain('Notas: 2 achados')
+  expect(c.isTextDisplayOnly).toBe(true)
 })
 
 test('conversa de criação: o modelo nunca é chamado', async ($, on) => {
@@ -299,4 +299,105 @@ test('de fábrica, as revisões com modelo não rodam, e o /check diz que estão
   await $.turn.complete({ answer: 'ok' } as never)
   await espera($, () => chamadas > 0)
   expect(chamadas).toBeGreaterThan(0)
+})
+
+const sh = (command: string, tool = 'Bash'): Uso => ({ tool, input: { command } })
+
+test('comando que lê a cena, e o que só cita, busca ou grava', () => {
+  for (const c of [
+    `cat "${CAMP}/Cena atual.md"`,
+    `cd "${V}" && sed -n 1,40p "${CAMP}/Cena atual.md" | head -5`,
+    `for f in AGENTS.md "$S/Cena atual.md"; do cat "$f"; done`,
+    `cd "${CAMP}"; head -60 "Cena atual.md"`,
+  ]) expect([c, leCena(sh(c))]).toEqual([c, true])
+  expect(leCena(sh(`Get-Content "${CAMP.replace(/\//g, '\\')}\\Cena atual.md"`, 'PowerShell'))).toBe(true)
+  for (const c of [
+    `grep -n "porto" "${CAMP}/Cena atual.md" | head -5`,
+    `git log --oneline -- "${CAMP}/Cena atual.md"`,
+    `wc -w "${CAMP}/Cena atual.md"`,
+    `cat > "${CAMP}/Cena atual.md" <<'E'\nx\nE`,
+    `cat "${CAMP}/Outra.md"`,
+    'echo "Cena atual.md"',
+  ]) expect([c, leCena(sh(c))]).toEqual([c, false])
+})
+
+test('a campanha da cena lida por comando', () => {
+  const cenas = new Map([[CAMP, 10], [`${SAGA}/Outra`, 20]])
+  expect(campanhaLida(sh(`cat "${V}/${CAMP}/Cena atual.md"`), cenas)).toBe(CAMP)
+  expect(campanhaLida(sh('cat "$S/Cena atual.md"'), cenas)).toBe(`${SAGA}/Outra`)
+  // Um vault de mentira: a campanha citada não existe aqui.
+  expect(campanhaLida(sh('cat "Campanhas/Outra Saga/X/Cena atual.md"'), cenas)).toBeUndefined()
+  expect(campanhaLida(sh('cat "$S/Cena atual.md"'), new Map())).toBeUndefined()
+})
+
+test('pendência de outra conversa, com as revisões desligadas: avisa quando um comando lê a cena', async ($, on) => {
+  const { itens } = juntar([], [ACHADO], () => 'h1')
+  motor(on, () => INICIO, new Map([[`${V}/${SEG}/Revisão.md`, escreverRevisao(itens)], [`${V}/${CAMP}/Cena atual.md`, 'x'], ['padrao', 'desligado']]), () => '[]')
+  let sai: any = { result: { stdout: 'x' } }
+  on('tool.call', () => sai)
+  const roda = async (command: string, extra = {}): Promise<any> => await $.tool.call({ tool: 'Bash', command, ...extra } as never)
+  expect((await roda(`grep -n x "${CAMP}/Cena atual.md"`)).context).toBeUndefined()
+  expect((await roda(`cat "${CAMP}/Cena atual.md"`, { agentId: 'sub' })).context).toBeUndefined()
+  sai = { isError: true, text: 'Exit code 1', result: 'Error' }
+  expect((await roda(`cat "${CAMP}/Cena atual.md"`)).context).toBeUndefined()
+  sai = { result: { stdout: 'x' } }
+  const r = await roda('S="x"; cat "$S/Cena atual.md"')
+  expect(r.context[0]).toContain('1 pendente')
+  expect(r.context[0]).not.toContain('Vellmar')
+  expect((await roda(`cat "${CAMP}/Cena atual.md"`)).context).toBeUndefined()
+})
+
+// O comando que toca os segredos e falha fica gravado sem a marca de erro.
+const COM_ERRO = '🔒 lado do mestre · terminou com erro'
+
+test('comando velado com erro não conta como gravação', () => {
+  const u = sh(`echo x >> "${CAMP}/Cena atual.md" && echo y >> "${SEG}/Cena.md"`)
+  expect(gravou({ ...u, result: { stdout: '🔒 lado do mestre' } }, 'Cena atual.md')).toBe(true)
+  expect(gravou({ ...u, result: { stdout: COM_ERRO } }, 'Cena atual.md')).toBe(false)
+  expect(gravou({ ...u, text: COM_ERRO }, 'Cena atual.md')).toBe(false)
+})
+
+test('rolagem de comando com erro também pede registro, velada ou não', () => {
+  const u = sh('python Mestre/scripts/rolar.py 1d20 -r "Percepção"; ls falta')
+  const linhas = '# Percepção\n1d20: [9] -> soma 9 = 9'
+  for (const extra of [{ isError: true, result: 'Error', text: `Exit code 2\n${linhas}` }, { result: { stdout: `${COM_ERRO}\n${linhas}` } }]) {
+    expect(rolagens(porRever([...INICIO, ...vez('rola', [{ ...u, ...extra }])], undefined))).toEqual([{ rotulo: 'Percepção', totais: [9] }])
+  }
+})
+
+test('cena lida por um comando velado com erro não lembra as pendências', async ($, on) => {
+  const { itens } = juntar([], [ACHADO], () => 'h1')
+  motor(on, () => INICIO, new Map([[`${V}/${SEG}/Revisão.md`, escreverRevisao(itens)], [`${V}/${CAMP}/Cena atual.md`, 'x']]), () => '[]')
+  on('tool.call', () => ({ result: { stdout: COM_ERRO, stderr: '' } }))
+  expect(((await $.tool.call({ tool: 'Bash', command: `cat "${CAMP}/Cena atual.md"` } as never)) as any).context).toBeUndefined()
+})
+
+test('o registro do disco vale mais que o texto e que o erro', () => {
+  const u = sh(`echo x >> "${CAMP}/Cena atual.md"; ls falta`)
+  const arq = (extra: Partial<Uso>) => arquivou(vezes(vez('x', [{ ...u, ...extra }]))[0]!)
+  expect(arq({})).toBe(true)
+  expect(arq({ gravou: { cena: false, diario: false } })).toBe(false)
+  expect(arq({ isError: true })).toBe(false)
+  expect(arq({ isError: true, gravou: { cena: true, diario: false } })).toBe(true)
+  // Com o disco, um comando também mostra que a conversa é de jogo.
+  expect(emJogo(vez('x', [u]))).toBe(false)
+  expect(emJogo(vez('x', [{ ...u, gravou: { cena: true, diario: false } }]))).toBe(true)
+  expect(emJogo(vez('x', [{ ...CENA, gravou: { cena: false, diario: false } }]))).toBe(false)
+})
+
+test('abrir sessão é ler a cena e o guia; citar ou buscar não é', () => {
+  const abre = (c: string) => abriu(vezes(vez('bora', [sh(c)]))[0]!)
+  expect(abre(`cat "Mestre/Guia do mestre.md" "${CAMP}/Cena atual.md"`)).toBe(true)
+  expect(abre(`grep -n x "Mestre/Guia do mestre.md" "${CAMP}/Cena atual.md"`)).toBe(false)
+  expect(abre(`sed -n 1,9p "${CAMP}/Cena atual.md"`)).toBe(false)
+})
+
+test('o que a chamada gravou fica guardado por id', async ($, on) => {
+  const arquivos = new Map([[`${V}/${CAMP}/Cena atual.md`, 'x']])
+  const cofre = new Map<string, unknown>()
+  motor(on, () => [], arquivos, () => '[]', cofre)
+  on('store.keys', () => ({ value: [...cofre.keys()] }))
+  on('tool.call', () => ({ result: { stdout: '' } }))
+  await $.tool.call({ tool: 'Bash', command: `echo x >> "${CAMP}/Cena atual.md"`, tool_use_id: 't1' } as never)
+  expect((cofre.get('gravou:s1') as any)?.ids).toEqual([['t1', '']])
 })

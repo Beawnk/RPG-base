@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import { cartaoSvg } from '../hooks/cartao'
 import { gravaEROla } from '../hooks/gravacao'
-import { conferir, lerLinha, lerSaida, pedeLembrete } from '../hooks/rolagem'
+import { chamaORolador, citaORolador, conferir, lerLinha, lerSaida, pedeLembrete } from '../hooks/rolagem'
 
 // Saídas no formato do rolar.py, com números de mentira.
 const SAIDA = '# ataque do zumbi\n3d20h+5: [18, 4, 2] -> maior 18 + 5 = 23\n1d8-1: [7] -> soma 7 - 1 = 6\n'
@@ -271,4 +271,115 @@ test('lembrete: uma vez por resposta, e de novo na seguinte', async ($, on) => {
   await $.classic.UserPromptSubmit({ prompt: 'rola de novo' } as never)
   expect(tem(await chamar($, 'ls', 'l3'))).toBe(false)
   expect(tem(await chamar($, GRAVA_E_ROLA, 'l4'))).toBe(true)
+})
+
+// As duas réguas: a rígida (o que conta como rolagem) e a larga (que linha existe).
+test('a chamada do script, e o comando que só o cita', () => {
+  for (const c of [
+    ROLA,
+    'cd "X:/vault de teste" && PYTHONIOENCODING=utf-8 python3 "Mestre/scripts/rolar.py" 2d6+1',
+    'py -3 .\\Mestre\\scripts\\rolar.py d20',
+    '& "C:/Python/python.exe" "X:/vault de teste/Mestre/scripts/rolar.py" 1d20',
+    'python Mestre/scripts/rolar.py -r "zumbi: dano" 1d8+2',
+    'x=$(python Mestre/scripts/rolar.py 1d20); echo "$x"',
+    'for e in 1d20 2d6; do python Mestre/scripts/rolar.py $e; done',
+    'rola() { python Mestre/scripts/rolar.py "$@"; }; rola 1d20',
+    'R=Mestre/scripts/rolar.py\npython "$R" 1d20 -r "zumbi"',
+    '$R = "Mestre/scripts/rolar.py"; python $R 1d20',
+    `echo x >> Cena.md && ${ROLA}`,
+  ]) expect([c, chamaORolador(c), citaORolador(c)]).toEqual([c, true, true])
+  for (const c of [
+    'cp Mestre/scripts/rolar.py copia/ && cat saida.txt',
+    'cat Mestre/scripts/rolar.py',
+    'grep -rn "rolar.py" .claude',
+    'python -m py_compile Mestre/scripts/rolar.py',
+    'python Mestre/scripts/rolar.py --help',
+    'claude -p "rode python Mestre/scripts/rolar.py 1d20"',
+    'git log -- Mestre/scripts/rolar.py',
+  ]) expect([c, chamaORolador(c), citaORolador(c)]).toEqual([c, false, true])
+  expect(chamaORolador('python outro.py 1d20')).toBe(false)
+  expect(chamaORolador(undefined)).toBe(false)
+})
+
+// Como `mensagens`, mas com o comando e o resultado de cada chamada.
+const turno = (texto: string, usos: { command: string; stdout?: string; erro?: string }[]) => [
+  { role: 'user', text: 'eu ataco', toolUses: [] },
+  {
+    role: 'assistant',
+    text: '',
+    toolUses: usos.map((u, i) => ({
+      tool_use_id: `u${i}`,
+      tool: 'Bash',
+      input: { command: u.command },
+      ...(u.erro === undefined ? { result: { stdout: u.stdout ?? '', stderr: '', interrupted: false } } : { result: `Error: ${u.erro}`, text: u.erro, isError: true }),
+    })),
+  },
+  { role: 'user', text: '', toolUses: [], toolResults: usos.map((u, i) => ({ tool_use_id: `u${i}`, text: u.stdout ?? u.erro ?? '', ...(u.erro !== undefined && { isError: true }) })) },
+  { role: 'assistant', text: texto, toolUses: [] },
+]
+const bloco = `\`\`\`\n${SAIDA}\`\`\``
+const COPIA = 'cp Mestre/scripts/rolar.py copia/ && cat saida.txt'
+const ROLA2 = 'python Mestre/scripts/rolar.py 3d20h+5 1d8-1 -r "ataque do zumbi"'
+
+test('selo: comando que só cita o script não cobra a linha, mas ela existe', async ($, on) => {
+  let texto = 'Copiei o script.'
+  on('session.messages', () => ({ value: turno(texto, [{ command: COPIA, stdout: SAIDA }]) as never }))
+  on('classic.Stop', () => ({}))
+  expect(((await $.classic.Stop({ stop_hook_active: false })) as any).block).toBeUndefined()
+  texto = bloco
+  expect(((await $.classic.Stop({ stop_hook_active: false })) as any).block).toBeUndefined()
+})
+
+test('selo: rolagem em comando que termina com erro conta', async ($, on) => {
+  const erro = `Exit code 1\n${SAIDA}Traceback`
+  let texto = bloco
+  let usos: Parameters<typeof turno>[1] = [{ command: `${ROLA2}; python quebra.py`, erro }]
+  on('session.messages', () => ({ value: turno(texto, usos) as never }))
+  on('classic.Stop', () => ({}))
+  expect(((await $.classic.Stop({ stop_hook_active: false })) as any).block).toBeUndefined()
+  texto = 'O zumbi erra.'
+  expect(String(((await $.classic.Stop({ stop_hook_active: false })) as any).block)).toContain('não aparece')
+  // Falhou depois do dado e o mestre repetiu o comando inteiro: foi rolado duas vezes.
+  usos = [...usos, { command: ROLA2, stdout: SAIDA.replace('18, 4, 2', '3, 4, 2').replace('maior 18 + 5 = 23', 'maior 4 + 5 = 9') }]
+  texto = `${bloco}\n\`\`\`\n${usos[1]!.stdout}\`\`\``
+  expect(String(((await $.classic.Stop({ stop_hook_active: false })) as any).block)).toContain('2 vezes')
+})
+
+test('selo: pede mais de 150 mensagens', async ($, on) => {
+  let pedidas = 0
+  on('session.messages', (_: unknown, e: any) => {
+    pedidas = e.last
+    return { value: [] as never }
+  })
+  on('classic.Stop', () => ({}))
+  await $.classic.Stop({ stop_hook_active: false })
+  expect(pedidas).toBe(1500)
+})
+
+test('o comando que só cita o script não ganha lembrete; a rolagem com erro ganha', async ($, on) => {
+  let sai: any = CERTO
+  vault(on, { cena: 1 }, () => sai)
+  on('classic.UserPromptSubmit', () => ({}))
+  const tem = (r: any) => (r.context ?? []).some((t: string) => t.includes('dados (lembrete)'))
+  await $.classic.UserPromptSubmit({ prompt: 'x' } as never)
+  expect(tem(await chamar($, COPIA, 'c1'))).toBe(false)
+  sai = { isError: true, text: `Exit code 1\n${SAIDA}`, result: 'Error' }
+  expect(tem(await chamar($, ROLA, 'c2'))).toBe(true)
+})
+
+test('selo: comando de mod no meio da resposta não corta o turno; mensagem corta', async ($, on) => {
+  let meio = '<command-name>/clock</command-name>\n<command-message>clock</command-message>\n<command-args></command-args>'
+  on('session.messages', () => {
+    const t = turno('O zumbi erra.', [{ command: ROLA2, stdout: SAIDA }])
+    return { value: [...t.slice(0, 3), { role: 'user', text: meio, toolUses: [] }, t[3]] as never }
+  })
+  on('classic.Stop', () => ({}))
+  const barra = async () => String(((await $.classic.Stop({ stop_hook_active: false })) as any).block ?? '')
+  expect(await barra()).toContain('não aparece')
+  meio = '<command-message>sleep</command-message>\n<command-name>/keep-warm:sleep</command-name>'
+  expect(await barra()).toContain('não aparece')
+  meio = '<local-command-stdout>conta</local-command-stdout>'
+  expect(await barra()).toContain('não aparece')
+  meio = 'e agora?'
+  expect(await barra()).toBe('')
 })

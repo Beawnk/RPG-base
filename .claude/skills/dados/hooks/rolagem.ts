@@ -57,15 +57,38 @@ export function lerSaida(saida: string): Rolagem {
   return { rotulo, linhas }
 }
 
-export const chamaORolador = (comando: unknown) => typeof comando === 'string' && /rolar\.py\b/.test(comando)
+// Duas réguas, porque os dois erros não pesam igual. `citaORolador` é a larga, e
+// só serve pra dizer que uma linha citada existe: se ela deixasse passar uma
+// chamada escrita de um jeito novo, o selo acusaria de inventada uma linha
+// verdadeira. `chamaORolador` é a rígida, e decide o que conta como rolagem: o
+// que tem de aparecer na resposta, o que foi rolado duas vezes, o cartão e o
+// lembrete. Um `cp` ou um `cat` do script não passa por ela.
+export const citaORolador = (comando: unknown): comando is string => typeof comando === 'string' && /rolar\.py\b/.test(comando)
+
+// `python .../rolar.py <expressão ou variável>` em posição de comando, com ou sem
+// aspas, variável de ambiente antes e rótulo antes da expressão.
+const PYTHON = String.raw`(?:^|[\n;&|({\x60]|\b(?:do|then|else)\s)\s*(?:\w+=\S*\s+)*(?:&\s*)?["']?(?:[^\s"';&|]*[\\/])?(?:python[\d.]*|py)(?:\.exe)?["']?\s+(?:-\w+\s+)*`
+const SCRIPT = String.raw`(?:"[^"\n]*rolar\.py"|'[^'\n]*rolar\.py'|[^\s"';&|]*rolar\.py)`
+const EXPRESSAO = String.raw`\s+(?:(?:-r|--rotulo)[ =](?:"[^"]*"|'[^']*'|\S+)\s+)?["']?(?:\d*d\d+|\$)`
+const CHAMADA = new RegExp(PYTHON + SCRIPT + EXPRESSAO, 'i')
+// `R=.../rolar.py` (ou `$R = ...`) e depois `python "$R" <expressão>`.
+const GUARDADO = /(?:^|[\n;&(]\s*)\$?(\w+)\s*=\s*["']?[^\n;"']*rolar\.py/
+
+export function chamaORolador(comando: unknown): comando is string {
+  if (!citaORolador(comando)) return false
+  if (CHAMADA.test(comando)) return true
+  const nome = GUARDADO.exec(comando)?.[1]
+  return nome !== undefined && new RegExp(PYTHON + String.raw`["']?\$\{?${nome}\}?["']?` + EXPRESSAO, 'i').test(comando)
+}
 
 // O que o selo acha de errado num turno, uma frase por problema.
 //   texto:   tudo o que o mestre escreveu no turno
 //   doTurno: as rolagens feitas neste turno, na ordem
-//   antes:   as das mensagens anteriores (pra citar uma rolagem já feita)
-export function conferir(texto: string, doTurno: readonly Rolagem[], antes: readonly Rolagem[]): string[] {
+//   outras:  linhas que também existem (rolagens de antes; linhas que um comando
+//            do turno imprimiu sem chamar o script)
+export function conferir(texto: string, doTurno: readonly Rolagem[], outras: readonly Rolagem[]): string[] {
   const problemas: string[] = []
-  const reais = new Set([...doTurno, ...antes].flatMap(r => r.linhas.map(l => l.texto)))
+  const reais = new Set([...doTurno, ...outras].flatMap(r => r.linhas.map(l => l.texto)))
   const citadas = texto.split(/\r?\n/).map(lerLinha).filter((l): l is Linha => l !== undefined)
   const citadasTexto = new Set(citadas.map(l => l.texto))
 

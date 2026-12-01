@@ -10,13 +10,14 @@
 // Não corrige nota nenhuma: grava só a `Revisão.md`.
 
 import type { EngineInterface, Register } from 'claude-code'
+import { anotar, citaACena, gravados, marcas, mudou, registrar } from './disco'
 import { avisoDeSobra, conferirFim, ehCommit, fecharResolvidos, PASTAS_DE_ENTIDADE as PASTAS, recusa, sobras } from './fim'
 import { ACHAR_FUROS, ACHAR_SEGREDOS, acharNasNotas, CONFIRMAR_FUROS, CONFIRMAR_NOTAS, CONFIRMAR_SEGREDOS, PRESENTES } from './pedidos'
 import {
-  abriu, arquivou, aviso, citacaoExiste, confirmados, conferirFeitos, criacao, depoisDoFim, ehFim, emJogo, enxugarFicha, escreverRevisao, juntar, lerLista, lerRevisao, norm,
+  abriu, arquivou, aviso, campanhaLida, citacaoExiste, confirmados, conferirFeitos, criacao, depoisDoFim, ehFim, emJogo, enxugarFicha, escreverRevisao, falhou, juntar, leCena, lerLista, lerRevisao, norm,
   pastaDaCampanha, pastaDoCaminho, pedacos, porRever, precisaDeRegistro, registrada, resumoDe, rolagens, semVisto, situacaoTexto, vezes,
 } from './regras'
-import type { Achado, Item, Mensagem, Situacao } from './regras'
+import type { Achado, Item, Mensagem, Situacao, Uso } from './regras'
 
 const MODELO = 'claude-sonnet-5-5'
 const ULTIMAS = 1500
@@ -51,7 +52,7 @@ let segurado = ''
 
 async function mensagensDe($: EngineInterface): Promise<readonly Mensagem[]> {
   const lidas: unknown = await $.session.messages({ last: ULTIMAS })
-  return Array.isArray(lidas) ? (lidas as readonly Mensagem[]) : []
+  return Array.isArray(lidas) ? anotar(lidas as readonly Mensagem[], await gravados($)) : []
 }
 
 async function raizDoVault($: EngineInterface): Promise<string> {
@@ -347,6 +348,22 @@ async function umaRevisao($: EngineInterface, modo: Modo): Promise<void> {
   await marcarHora($, `trecho de ${lista.length} ${lista.length === 1 ? 'resposta' : 'respostas'}`)
 }
 
+// Cada `Cena atual.md` do vault (a pasta da campanha) e quando foi gravada.
+async function cenasDoVault($: EngineInterface): Promise<Map<string, number>> {
+  const raiz = await raizDoVault($)
+  const cenas = new Map<string, number>()
+  const pastas = async (rel: string): Promise<string[]> =>
+    (await $.fs.list(`${raiz}/${rel}`)).filter(e => e.kind === 'dir').map(e => `${rel}/${e.name}`)
+  for (const saga of await pastas('Campanhas')) {
+    for (const campanha of await pastas(saga)) {
+      for (const e of await $.fs.list(`${raiz}/${campanha}`)) {
+        if (e.kind === 'file' && e.name === 'Cena atual.md') cenas.set(campanha, e.mtimeMs)
+      }
+    }
+  }
+  return cenas
+}
+
 // O que ficou pendente de outra conversa: avisa uma vez, na abertura.
 async function lembrar($: EngineInterface, pasta: string): Promise<void> {
   if (lembrado) return
@@ -420,6 +437,31 @@ async function sobrou($: EngineInterface): Promise<string | undefined> {
 
 const solta = (p: Promise<unknown>) => void p.catch(() => undefined)
 
+// A resposta do /check.
+async function check($: EngineInterface, args: string): Promise<string> {
+  const pedido = args.trim().toLowerCase()
+  if (pedido === 'off' || pedido === 'on') {
+    pedidoAqui = pedido
+    return pedido === 'off' ? 'Revisor desligado nesta conversa, com as regras do commit do /fim. "/check on" liga.' : `Revisões com modelo ligadas nesta conversa (${GASTO}). "/check sempre" deixa ligado nesta pasta.`
+  }
+  if (pedido === 'sempre' || pedido === 'nunca') {
+    pedidoAqui = undefined
+    await $.fs.write(`${await raizDoVault($)}/${PADRAO}`, `${JSON.stringify({ modelo: pedido === 'sempre' })}\n`)
+    return pedido === 'sempre' ? `Revisões com modelo ligadas nesta pasta, em toda conversa (${GASTO}). "/check nunca" desliga.` : 'Revisões com modelo desligadas nesta pasta. As regras fixas do commit do /fim continuam, sem modelo. "/check sempre" liga.'
+  }
+  const pasta = pastaDaCampanha(await mensagensDe($))
+  const ligado = await comModelo($)
+  if (pasta === undefined) return `Não vi uma sessão de jogo aberta nesta conversa.${ligado ? '' : `\n${DISPONIVEL}`}`
+  if (pedido === 'agora' || pedido === 'furos') {
+    if (situacao.rodando) return 'Já há uma revisão em andamento. Use /check pra acompanhar.'
+    solta(revisar($, pedido === 'agora' ? 'trecho' : 'furos'))
+    return 'Revisão começou. Leva alguns minutos; o resultado vai pro mestre, e /check mostra os totais.'
+  }
+  const saga = pasta.slice(0, pasta.lastIndexOf('/'))
+  const itens: Item[] = lerRevisao(await ler($, await raizDoVault($), `${saga}/Segredos/${pasta.slice(pasta.lastIndexOf('/') + 1)}/Revisão.md`))
+  return `${pedidoAqui === 'off' ? 'Revisor desligado nesta conversa. "/check on" liga.\n' : ligado ? '' : `${DISPONIVEL}\n`}${situacaoTexto(itens, situacao)}`
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const resultado = await next(e)
@@ -465,8 +507,13 @@ export const register: Register = on => {
       const motivo = await segurarCommit($).catch(() => undefined)
       if (motivo !== undefined) return { deny: motivo }
     }
+    const antes = citaACena(e as never) ? await marcas($).catch(() => undefined) : undefined
     let r = await next(e)
-    if (commita && r.deny === undefined && r.isError !== true) {
+    if (antes !== undefined) {
+      const depois = await marcas($).catch(() => undefined)
+      if (depois !== undefined) await registrar($, e.tool_use_id, mudou(antes, depois))
+    }
+    if (commita && r.deny === undefined && !falhou(r)) {
       const sobra = await sobrou($).catch(() => undefined)
       if (sobra !== undefined) r = { ...r, context: [...(r.context ?? []), sobra] }
     }
@@ -474,6 +521,13 @@ export const register: Register = on => {
       // Ler a cena é o começo da sessão.
       const pasta = pastaDoCaminho(e.file_path)
       if (pasta !== undefined) await lembrar($, pasta).catch(() => undefined)
+    }
+    if (!lembrado && pedidoAqui !== 'off' && doMestre && r.deny === undefined && !falhou(r) && (e.tool === 'Bash' || e.tool === 'PowerShell')) {
+      const usado: Uso = { tool: e.tool, input: { command: (e as { command?: unknown }).command } }
+      if (leCena(usado)) {
+        const pasta = campanhaLida(usado, await cenasDoVault($).catch(() => new Map<string, number>()))
+        if (pasta !== undefined) await lembrar($, pasta).catch(() => undefined)
+      }
     }
     if (pedidoAqui === 'off' || avisoPendente === '' || r.deny !== undefined || !doMestre) return r
     const texto = avisoPendente
@@ -493,7 +547,7 @@ export const register: Register = on => {
         if (!emJogo(mensagens)) return resultado
         if (ehFim(ultima.texto)) solta(revisar($, 'furos-fim'))
         else if (abriu(ultima)) {
-          // Cena lida por comando não passou pelo aviso de cima.
+          // O aviso de cima já lembrou, se a cena foi lida; aqui é só garantia.
           await lembrar($, pasta)
           solta(marcarInicio($, pasta))
         }
@@ -505,27 +559,6 @@ export const register: Register = on => {
     return resultado
   }).catch(($, e, next) => next(e))
 
-  on('command.run', { command: 'check' }, async ($, e) => {
-    const pedido = e.args.trim().toLowerCase()
-    if (pedido === 'off' || pedido === 'on') {
-      pedidoAqui = pedido
-      return { text: pedido === 'off' ? 'Revisor desligado nesta conversa, com as regras do commit do /fim. "/check on" liga.' : `Revisões com modelo ligadas nesta conversa (${GASTO}). "/check sempre" deixa ligado nesta pasta.` }
-    }
-    if (pedido === 'sempre' || pedido === 'nunca') {
-      pedidoAqui = undefined
-      await $.fs.write(`${await raizDoVault($)}/${PADRAO}`, `${JSON.stringify({ modelo: pedido === 'sempre' })}\n`)
-      return { text: pedido === 'sempre' ? `Revisões com modelo ligadas nesta pasta, em toda conversa (${GASTO}). "/check nunca" desliga.` : 'Revisões com modelo desligadas nesta pasta. As regras fixas do commit do /fim continuam, sem modelo. "/check sempre" liga.' }
-    }
-    const pasta = pastaDaCampanha(await mensagensDe($))
-    const ligado = await comModelo($)
-    if (pasta === undefined) return { text: `Não vi uma sessão de jogo aberta nesta conversa.${ligado ? '' : `\n${DISPONIVEL}`}` }
-    if (pedido === 'agora' || pedido === 'furos') {
-      if (situacao.rodando) return { text: 'Já há uma revisão em andamento. Use /check pra acompanhar.' }
-      solta(revisar($, pedido === 'agora' ? 'trecho' : 'furos'))
-      return { text: 'Revisão começou. Leva alguns minutos; o resultado vai pro mestre, e /check mostra os totais.' }
-    }
-    const saga = pasta.slice(0, pasta.lastIndexOf('/'))
-    const itens: Item[] = lerRevisao(await ler($, await raizDoVault($), `${saga}/Segredos/${pasta.slice(pasta.lastIndexOf('/') + 1)}/Revisão.md`))
-    return { text: `${pedidoAqui === 'off' ? 'Revisor desligado nesta conversa. "/check on" liga.\n' : ligado ? '' : `${DISPONIVEL}\n`}${situacaoTexto(itens, situacao)}` }
-  })
+  // Só pra quem joga: a resposta aparece na tela e não vai pro modelo.
+  on('command.run', { command: 'check' }, async ($, e) => ({ text: await check($, e.args), isTextDisplayOnly: true as const }))
 }

@@ -11,7 +11,11 @@ O `AGENTS.md` manda que todo número de dado venha do script e que a saída inte
 
 Achando algo, a resposta não termina: o mestre recebe o motivo e corrige na hora, numa mensagem curta. Isso acontece uma vez só por turno, pra não entrar em laço. Como age sobre o mestre e não sobre a tela, vale no PC, no celular e no terminal.
 
-O selo só reconhece o que está no formato da saída do script. Um número solto no meio da narração ("o zumbi tirou 15") ele não confere.
+**O que conta como rolagem:** a chamada do script com uma expressão ou uma variável, mesmo num comando que depois termina com erro. Comando que só cita o `rolar.py` (`cp`, `cat`) não conta; mas, se ele imprime uma linha no formato do script, o selo aceita que ela seja citada. São duas réguas porque recusar uma linha verdadeira em jogo é pior que aceitar uma impressa por fora. Mensagem de quem joga no meio da resposta não corta o turno, nem comando de mod (`/cena`, `/check`, `/clock`, `/reflect`).
+
+O selo só reconhece o que está no formato da saída do script. Um número solto no meio da narração ("o zumbi tirou 15") ele não confere. Resposta interrompida não passa por ele, e linha citada de uma rolagem de mais de 1.500 mensagens atrás seria acusada.
+
+**Medido em 36 conversas até 2026-12-01:** de 67 comandos que imprimiram linha de rolagem, 66 eram chamadas, todas reconhecidas, e 1 só citava o script; nenhum terminou com erro. A régua rígida valendo também pra linha citada acusaria a linha verdadeira desse um.
 
 Quando o comando também toca a pasta de segredos, o `guarda-dos-segredos` (0.2.1 em diante) vela o resultado, mas deixa à vista as linhas da rolagem, e é delas que o selo e o cartão leem.
 

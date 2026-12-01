@@ -45,6 +45,7 @@ O app do celular (Remote Control) desenha a conversa a partir do que fica gravad
 - Fato contado com outras palavras, apelido que também é palavra comum, nome escrito em minúscula e nome que nos segredos só aparece em começo de frase.
 - Nome recusado: a chamada já foi escrita. No PC a linha dela fica velada; no celular, o nome aparece pra quem abrir a linha.
 - Nome na descrição de um comando e na mensagem de um commit.
+- Comando de shell que termina com erro fica gravado como "🔒 lado do mestre · terminou com erro", sem a marca de erro do programa (um gancho não pode mantê-la): o mestre sabe pelo aviso, e o `relogio-do-mestre` e o `revisor` reconhecem a marca; outro mod vê o comando como se tivesse dado certo. Comando que o app recusa também fica assim.
 - Pasta de segredos citada por um caminho que não começa em `Campanhas/` (um `cd` pra dentro da saga antes).
 
 ## Testes

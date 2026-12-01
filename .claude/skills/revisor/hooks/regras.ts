@@ -1,7 +1,9 @@
 // As regras do revisor, sem nada do Claude Code: o que entra no trecho, o que
 // um achado precisa provar, as regras fixas e o arquivo da revisão.
 
-export type Uso = { tool: string; input: Record<string, unknown>; result?: unknown; text?: string; isError?: boolean }
+import type { Gravou } from './disco'
+
+export type Uso = { tool: string; input: Record<string, unknown>; result?: unknown; text?: string; isError?: boolean; tool_use_id?: string; gravou?: Gravou }
 export type Mensagem = { role: string; text: string; uuid?: string; toolUses?: readonly Uso[]; toolResults?: readonly unknown[] }
 
 export const barras = (s: string) => s.replace(/\\+/g, '/').normalize('NFC')
@@ -12,18 +14,36 @@ export const norm = (s: string): string => s.normalize('NFC').toLowerCase().repl
 const caminho = (u: Uso) => (typeof u.input.file_path === 'string' ? barras(u.input.file_path) : '')
 const comando = (u: Uso) => ((u.tool === 'Bash' || u.tool === 'PowerShell') && typeof u.input.command === 'string' ? barras(u.input.command) : '')
 const GRAVA = new Set(['Edit', 'Write', 'MultiEdit'])
+
+// O comando velado que termina com erro perde a marca do programa: o
+// guarda-dos-segredos o grava como um resultado comum que começa assim.
+const VELADO_COM_ERRO = '🔒 lado do mestre · terminou com erro'
+export function falhou(u: { result?: unknown; text?: unknown; isError?: boolean }): boolean {
+  if (u.isError === true) return true
+  const saida = u.result !== null && typeof u.result === 'object' ? (u.result as { stdout?: unknown }).stdout : u.result
+  return [saida, u.text].some(t => typeof t === 'string' && t.startsWith(VELADO_COM_ERRO))
+}
 const COMANDO_GRAVA = /(^|[^0-9&>=-])>{1,2}\s*(?!\/dev\/null|&|\$null)["'\w./$~]|\bsed\s+-\w*i|\btee\b|write_text|\.write\(|open\([^)]*["'][wa]\+?["']|(Set|Add)-Content|Out-File/
 
 export function gravou(u: Uso, trecho: string): boolean {
-  if (u.isError === true) return false
+  // Com registro do disco (`disco.ts`), vale ele; sem, o texto da chamada.
+  if (u.gravou !== undefined && trecho === 'Cena atual.md') return u.gravou.cena
+  if (u.gravou !== undefined && trecho === 'Diário da sessão.md') return u.gravou.diario
+  if (falhou(u)) return false
   if (GRAVA.has(u.tool)) return caminho(u).includes(trecho)
   const c = comando(u)
   return c !== '' && COMANDO_GRAVA.test(c) && c.includes(trecho)
 }
 
+// Um comando que lê o arquivo (`cat`, `sed -n`, `head`, `Get-Content`...), e não só o
+// cita ou busca nele: o nome, ou uma variável, é o que o leitor recebe. Um
+// `cat > script <<E` com o nome lá dentro não lê.
+const LEITOR = /(?:^|[\n;&(]|\b(?:do|then|else)\s)\s*(?:cat|less|more|head|tail|sed -n|awk|type|Get-Content|gc)\s((?:"[^"\n]*"|'[^'\n]*'|[^\n;&|>"'])*)/g
+const leNoComando = (c: string, arquivo: string): boolean => c.includes(arquivo) && [...c.matchAll(LEITOR)].some(m => m[1]!.includes(arquivo) || m[1]!.includes('$'))
+
 function leu(u: Uso, arquivo: string): boolean {
-  if (u.isError === true) return false
-  return u.tool === 'Read' ? caminho(u).endsWith(`/${arquivo}`) : comando(u).includes(arquivo)
+  if (falhou(u)) return false
+  return u.tool === 'Read' ? caminho(u).endsWith(`/${arquivo}`) : leNoComando(comando(u), arquivo)
 }
 
 const DO_PROGRAMA = /^(<|\[Request interrupted|Stop hook feedback|Base directory for this skill|This session is being continued|The [\w-]+ plugin sent a message:|Caveat:)/
@@ -53,12 +73,12 @@ export function vezes(mensagens: readonly Mensagem[]): Vez[] {
 
 export const arquivou = (v: Vez): boolean => v.usos.some(u => gravou(u, 'Cena atual.md'))
 export const abriu = (v: Vez): boolean => v.usos.some(u => leu(u, 'Guia do mestre.md')) && v.usos.some(u => leu(u, 'Cena atual.md')) && !arquivou(v)
-export const criacao = (v: Vez): boolean => v.usos.some(u => u.isError !== true && GRAVA.has(u.tool) && CRIACAO.test(caminho(u)))
+export const criacao = (v: Vez): boolean => v.usos.some(u => !falhou(u) && GRAVA.has(u.tool) && CRIACAO.test(caminho(u)))
 
 // Uma conversa de jogo: abriu sessão, ou gravou o diário ou a cena numa vez que
 // não era de criação (conversa já começada, que perdeu a abertura).
 export const emJogo = (mensagens: readonly Mensagem[]): boolean =>
-  vezes(mensagens).some(v => !criacao(v) && (abriu(v) || v.usos.some(u => u.isError !== true && GRAVA.has(u.tool) && /\/(Cena atual|Diário da sessão)\.md$/.test(caminho(u)))))
+  vezes(mensagens).some(v => !criacao(v) && (abriu(v) || v.usos.some(u => (u.gravou !== undefined ? u.gravou.cena || u.gravou.diario : !falhou(u) && GRAVA.has(u.tool) && /\/(Cena atual|Diário da sessão)\.md$/.test(caminho(u))))))
 
 // As vezes ainda não revistas: depois da última revista ou, sem ela, desde a
 // abertura da sessão; sem abertura à vista, as últimas 14.
@@ -98,6 +118,20 @@ export function depoisDoFim(mensagens: readonly Mensagem[]): boolean {
 // A pasta da campanha, se o caminho é o de uma cena.
 export const pastaDoCaminho = (arquivo: unknown): string | undefined =>
   typeof arquivo === 'string' ? /Campanhas\/[^/]+\/[^/]+(?=\/Cena atual\.md$)/.exec(barras(arquivo))?.[0] : undefined
+
+// Um comando que lê a cena (`cat`, `sed -n`, `head`, `Get-Content`...), e não só a
+// cita, busca nela ou grava.
+export function leCena(u: Uso): boolean {
+  return leNoComando(comando(u), 'Cena atual.md') && !gravou(u, 'Cena atual.md')
+}
+
+// A campanha da cena lida: a do caminho no comando, se existe neste vault; sem
+// caminho (variável, `cd` antes), a da cena gravada por último.
+export function campanhaLida(u: Uso, cenas: ReadonlyMap<string, number>): string | undefined {
+  const citada = /Campanhas\/[^/"'\n<>]+\/[^/"'\n<>]+(?=\/Cena atual\.md)/.exec(comando(u))?.[0]
+  if (citada !== undefined) return [...cenas.keys()].find(p => p.normalize('NFC') === citada)
+  return [...cenas].sort((a, b) => b[1] - a[1])[0]?.[0]
+}
 
 // A pasta da campanha, pelo caminho da cena que a conversa leu ou gravou por último.
 export function pastaDaCampanha(mensagens: readonly Mensagem[]): string | undefined {
@@ -168,7 +202,8 @@ export type Rolagem = { rotulo: string; totais: number[] }
 export function rolagens(lista: readonly Vez[]): Rolagem[] {
   return lista.flatMap(v =>
     v.usos.flatMap(u => {
-      if (u.isError === true || !comando(u).includes('rolar.py')) return []
+      // Com erro também: se o dado saiu antes, rolou.
+      if (!comando(u).includes('rolar.py')) return []
       const r = u.result
       const saida = r !== null && typeof r === 'object' && typeof (r as { stdout?: unknown }).stdout === 'string' ? (r as { stdout: string }).stdout : u.text ?? ''
       const totais = [...saida.matchAll(LINHA_DE_DADO)].map(m => Number(m[1]))

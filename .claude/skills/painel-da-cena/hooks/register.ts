@@ -345,7 +345,7 @@ export const register: Register = on => {
     const resultado = await next(e)
     await $.command.register({
       name: 'cena',
-      description: 'Mostra a cena atual e o estado da personagem. "/cena painel" ou "/cena widget" escolhe como o painel abre.',
+      description: 'Mostra a cena atual e o estado da personagem. "/cena fotos" pede as imagens ao mestre; "/cena painel" ou "/cena widget" escolhe como o painel abre.',
     })
     await $.command.register({
       name: 'reflect',

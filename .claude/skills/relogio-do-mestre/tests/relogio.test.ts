@@ -1,6 +1,7 @@
 import { expect, test } from 'claude-code/testing'
-import { anuncia, avisos, degrau, ehFim, foraDoJogo, imagensLigadas, ler, pastaDaCampanha, semOOC, vezes } from '../hooks/regras'
+import { anuncia, avisos, degrau, ehFim, falhou, foraDoJogo, imagensLigadas, ler, pastaDaCampanha, semOOC, vezes } from '../hooks/regras'
 import type { Mensagem, Uso } from '../hooks/regras'
+import { anotar, citaACena, mudou } from '../hooks/disco'
 
 // Caminhos de mentira: nenhuma saga de verdade.
 const V = 'C:\\Vault'
@@ -216,6 +217,7 @@ test('/clock mostra a conta, e off/on desliga e liga', async ($, on) => {
   expect(calado.additionalContext).toEqual(['de outro'])
   const r3: any = await $.command.run({ command: 'clock', args: 'on' } as never)
   expect(r3.text).toContain('Respostas de jogo na sessão: 10')
+  expect([r1, r2, r3].map(r => r.isTextDisplayOnly)).toEqual([true, true, true])
 })
 
 test('conversa longa avisa uma vez por degrau', async ($, on) => {
@@ -247,4 +249,108 @@ test('anúncio: o lembrete chega em jogo; fora dele, em OOC e com o relógio des
   expect(await avisa('(OOC: vou pro pátio)')).toBe(false)
   await $.command.run({ command: 'clock', args: 'off' } as never)
   expect(await avisa('"Eu vou pro pátio, quem vem?"')).toBe(false)
+})
+
+// O comando que toca os segredos e falha fica gravado sem a marca de erro.
+const COM_ERRO = '🔒 lado do mestre · terminou com erro'
+
+test('comando velado com erro não conta como gravação nem como leitura', () => {
+  const grava = bash(`echo x >> "Campanhas/Saga Teste/Campanha/Cena atual.md" && echo y >> "Campanhas/Saga Teste/Segredos/Campanha/Cena.md"`)
+  const com = (extra: Partial<Uso>) => ler([...INICIO, ...jogar(12), ...vez('ela sai', [{ ...grava, ...extra }])]).desdeArquivista
+  expect(com({ result: { stdout: '🔒 lado do mestre', stderr: '' } })).toBe(0)
+  expect(com({ result: { stdout: COM_ERRO, stderr: '' } })).toBe(13)
+  expect(com({ text: COM_ERRO })).toBe(13)
+  expect(com({ result: { stdout: `${COM_ERRO}\n1d20: [3] -> soma 3 = 3`, stderr: '' } })).toBe(13)
+  // O texto no meio de uma saída qualquer não é a marca.
+  expect(falhou({ result: { stdout: `x\n${COM_ERRO}` } })).toBe(false)
+  expect(falhou({ result: undefined })).toBe(false)
+  const le = { ...bash('cat "Mestre/Guia do mestre.md" "Campanhas/Saga Teste/Campanha/Cena atual.md"'), text: COM_ERRO }
+  expect(ler(vez('bora', [le])).jogo).toBe(false)
+})
+
+// O motor do disco: `cena` e `diario` são as datas dos arquivos da campanha de mentira.
+const disco = (on: any, estado: { cena: number; diario: number; falha?: boolean }, loja: Map<string, unknown>, roda: () => unknown) => {
+  const dirs: Record<string, string[]> = { Campanhas: ['Saga Teste'], 'Campanhas/Saga Teste': ['Campanha', 'Segredos'] }
+  on('session.id', () => ({ value: 'conv-1' }))
+  on('clock.now', () => ({ value: 1000 }))
+  on('store.get', (_: unknown, e: any) => ({ value: loja.get(e.key) }))
+  on('store.set', (_: unknown, e: any) => (loja.set(e.key, JSON.parse(JSON.stringify(e.value))), { value: undefined }))
+  on('store.keys', () => ({ value: [...loja.keys()] }))
+  on('store.delete', (_: unknown, e: any) => (loja.delete(e.key), { value: undefined }))
+  on('fs.list', (_: unknown, e: any) => {
+    if (estado.falha) throw new Error('disco')
+    const r = String(e.path).replace(/\\/g, '/').replace(/^.*?(?=Campanhas)/, '')
+    const l = (dirs[r] ?? []).map(name => ({ name, kind: 'dir', mtimeMs: 0, size: 0, isLink: false }))
+    const arq = (name: string, mtimeMs: number) => l.push({ name, kind: 'file', mtimeMs, size: 1, isLink: false })
+    if (r === 'Campanhas/Saga Teste/Campanha') arq('Cena atual.md', estado.cena), arq('Diário da sessão.md', estado.diario)
+    return { value: l }
+  })
+  on('tool.call', () => (roda(), { result: { stdout: '' } }))
+}
+
+test('disco: que chamada é conferida, e o que mudou', () => {
+  expect(citaACena({ tool: 'Bash', command: 'cat "$S/Cena atual.md"' })).toBe(true)
+  expect(citaACena({ tool: 'Edit', file_path: `${CAMP}\\Diário da sessão.md`.normalize('NFD') })).toBe(true)
+  expect(citaACena({ tool: 'Bash', command: 'ls' })).toBe(false)
+  expect(citaACena({ tool: 'Read', file_path: `${CAMP}\\Cena atual.md` })).toBe(false)
+  expect(citaACena({ tool: 'Bash', command: 'echo x > "Cena atual.md"', run_in_background: true })).toBe(false)
+  const antes = new Map([['v/a/Cena atual.md', '1:1'], ['v/a/Diário da sessão.md', '1:1']])
+  expect(mudou(antes, antes)).toEqual({ cena: false, diario: false })
+  expect(mudou(antes, new Map([...antes, ['v/a/Cena atual.md', '2:1']]))).toEqual({ cena: true, diario: false })
+  expect(mudou(antes, new Map([...antes, ['v/b/Diário da sessão.md', '1:1']]))).toEqual({ cena: false, diario: true })
+})
+
+test('o registro do disco vale mais que o texto e que o erro', () => {
+  const escreve = bash(`echo x >> "Campanhas/Saga Teste/Campanha/Cena atual.md"`)
+  const com = (extra: Partial<Uso>) => ler([...INICIO, ...jogar(12), ...vez('ela sai', [{ ...escreve, ...extra }])]).desdeArquivista
+  expect(com({})).toBe(0)
+  expect(com({ gravou: { cena: false, diario: false } })).toBe(13)
+  // Gravou e falhou depois: conta.
+  expect(com({ gravou: { cena: true, diario: false }, isError: true })).toBe(0)
+  expect(com({ gravou: { cena: true, diario: false }, text: COM_ERRO })).toBe(0)
+})
+
+test('criação que cita a cena sem gravar não liga o relógio, e pausa', () => {
+  const nada = { cena: false, diario: false }
+  const ensaio = { ...bash(`python - <<'E'\nopen('teste.ts','w').write("Campanhas/Saga Teste/Campanha/Cena atual.md")\nE`), gravou: nada }
+  expect(ler([...vez('faz o teste', [ensaio]), ...jogar(3)]).jogo).toBe(false)
+  const mod = { ...bash(`sed -i s/a/b/ .claude/skills/x/regras.ts; echo "Cena atual.md"`), gravou: nada }
+  expect(ler([...INICIO, ...jogar(2), ...vez('muda o mod', [mod]), ...vez('e o outro', [mod])]).jogo).toBe(false)
+})
+
+test('abrir sessão é ler a cena e o guia; citar ou buscar não é', () => {
+  const abre = (c: string) => ler(vez('bora', [{ ...bash(c), gravou: { cena: false, diario: false } }], 'Recap.')).jogo
+  const CENA_ARQ = '"Campanhas/Saga Teste/Campanha/Cena atual.md"'
+  expect(abre(`cat "Mestre/Guia do mestre.md" ${CENA_ARQ}`)).toBe(true)
+  expect(abre(`for f in "Mestre/Guia do mestre.md" "$S/Cena atual.md"; do cat "$f"; done`)).toBe(true)
+  expect(abre(`grep -n porto "Mestre/Guia do mestre.md" ${CENA_ARQ}`)).toBe(false)
+  expect(ler(vez('vê', [bash(`sed -n 1,9p ${CENA_ARQ}`), bash('git diff -- "Mestre/Guia do mestre.md"')])).jogo).toBe(false)
+  // Um script que só leva os nomes dentro, e um `sed` com ponto e vírgula entre aspas.
+  expect(abre(`cat > mede.py <<'E'\nfor f in ['Mestre/Guia do mestre.md', 'Cena atual.md']: pass\nE\ncat saida.txt`)).toBe(false)
+  expect(abre(`sed -n '1,9p;20q' "Mestre/Guia do mestre.md"; head -3 ${CENA_ARQ}`)).toBe(true)
+  // Reler com busca continua valendo como releitura.
+  const s = ler([...INICIO, ...vez('ela sai', [CENA, bash('grep -A30 "Antes de enviar" "Mestre/Guia do mestre.md"')])])
+  expect(s.semReleitura).toBe(false)
+})
+
+test('o mod guarda o que a chamada gravou, e anota nas mensagens', async ($, on) => {
+  const estado = { cena: 1, diario: 1, falha: false }
+  const loja = new Map<string, unknown>([['gravou:velha', { em: -40 * 24 * 3_600_000, ids: [] }]])
+  let faz = () => {}
+  disco(on, estado, loja, () => faz())
+  const roda = (command: string, id: string): Promise<any> => $.tool.call({ tool: 'Bash', command, tool_use_id: id } as never) as never
+  faz = () => { estado.cena = 2 }
+  await roda('echo x >> "$S/Cena atual.md"', 'a')
+  faz = () => {}
+  await roda(`echo x >> "Outro vault/Campanhas/X/Y/Cena atual.md"`, 'b')
+  faz = () => { estado.diario = 2 }
+  await roda('echo x >> "$S/Diário da sessão.md"', 'c')
+  await roda('ls', 'd')
+  estado.falha = true
+  expect((await roda('echo x >> "$S/Cena atual.md"', 'e')).deny).toBeUndefined()
+  expect((loja.get('gravou:conv-1') as any).ids).toEqual([['a', 'c'], ['b', ''], ['c', 'd']])
+  expect(loja.has('gravou:velha')).toBe(false)
+  const m = [{ role: 'assistant', text: '', toolUses: [{ ...bash('x'), tool_use_id: 'a' }, { ...bash('x'), tool_use_id: 'z' }] }] as Mensagem[]
+  const anotadas = anotar(m, new Map([['a', { cena: true, diario: false }]]))
+  expect(anotadas[0]!.toolUses!.map(u => u.gravou)).toEqual([{ cena: true, diario: false }, undefined])
 })

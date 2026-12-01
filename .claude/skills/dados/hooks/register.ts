@@ -21,7 +21,7 @@ import type { EngineInterface, Register, SessionMessage } from 'claude-code'
 import { cartaoAlt, cartaoSvg } from './cartao'
 import { AVISO, gravaEROla, mudou } from './gravacao'
 import type { Marcas } from './gravacao'
-import { chamaORolador, conferir, lerSaida, LEMBRETE, pedeLembrete } from './rolagem'
+import { chamaORolador, citaORolador, conferir, lerSaida, LEMBRETE, pedeLembrete } from './rolagem'
 import type { Rolagem } from './rolagem'
 
 const NOME = 'dados'
@@ -41,32 +41,42 @@ function saidaDaChamada(id: string | undefined, output: unknown): string {
   return daLinha !== '' ? daLinha : (id === undefined ? undefined : saidas.get(id)) ?? ''
 }
 
-function rolagensDe(mensagens: readonly SessionMessage[]): Rolagem[] {
+// O comando que termina com erro também conta: se o dado saiu antes, rolou.
+function rolagensDe(mensagens: readonly SessionMessage[], conta: (comando: unknown) => boolean): Rolagem[] {
   return mensagens
     .filter(m => m.role === 'assistant')
     .flatMap(m => m.toolUses)
-    .filter(u => SHELL.has(u.tool) && chamaORolador(u.input.command) && u.isError !== true)
+    .filter(u => SHELL.has(u.tool) && conta(u.input.command))
     .map(u => lerSaida(saidaDe(u.result, u.text)))
     .filter(r => r.linhas.length > 0)
 }
 
+// Quantas mensagens o selo lê. Uma linha citada de uma rolagem mais antiga que
+// isso seria acusada.
+const ULTIMAS = 1500
+
 // O turno começa na última mensagem de quem joga (texto, sem resultado de
-// ferramenta).
+// ferramenta). A que chega no meio da resposta não corta: o Claude Code a
+// guarda como anexo, e a API só entrega as mensagens comuns. Comando de mod também
+// não corta: alguns rodam com a resposta em andamento, e a linha dele é gravada
+// como se fosse fala de quem joga.
+const DE_MOD = /<command-name>\/(?:[\w-]+:)?(?:cena|check|clock|reflect|sleep)<\/command-name>|^\s*<local-command-stdout>/
+
 async function problemasDoTurno($: EngineInterface): Promise<string[]> {
-  const lidas = await $.session.messages({ last: 150 })
+  const lidas = await $.session.messages({ last: ULTIMAS })
   if (!Array.isArray(lidas)) return []
   const mensagens: readonly SessionMessage[] = lidas
   let inicio = -1
   for (let i = mensagens.length - 1; i >= 0; i--) {
     const m = mensagens[i]
-    if (m !== undefined && m.role === 'user' && m.text.trim() !== '' && (m.toolResults?.length ?? 0) === 0) {
+    if (m !== undefined && m.role === 'user' && m.text.trim() !== '' && !DE_MOD.test(m.text) && (m.toolResults?.length ?? 0) === 0) {
       inicio = i
       break
     }
   }
   const doTurno = mensagens.slice(inicio + 1)
   const texto = doTurno.filter(m => m.role === 'assistant').map(m => m.text).join('\n')
-  return conferir(texto, rolagensDe(doTurno), rolagensDe(mensagens.slice(0, inicio + 1)))
+  return conferir(texto, rolagensDe(doTurno, chamaORolador), rolagensDe(mensagens, citaORolador))
 }
 
 // O lembrete já saiu nesta resposta?
@@ -129,11 +139,11 @@ export const register: Register = on => {
     // Sem a marca de antes (erro ao listar), não há como comparar: sem aviso.
     const antes = SHELL.has(e.tool) && gravaEROla(comando) ? await marcasDaCena($).catch(() => undefined) : undefined
     const resultado = await next(e)
-    if (SHELL.has(e.tool) && chamaORolador(comando) && resultado.deny === undefined && resultado.isError !== true) {
+    if (SHELL.has(e.tool) && chamaORolador(comando) && resultado.deny === undefined) {
       saidas.set(e.tool_use_id, saidaDe(resultado.result, resultado.text))
       $.ui.invalidate('ui.render')
     }
-    if (!SHELL.has(e.tool) || !chamaORolador(comando) || resultado.deny !== undefined) return resultado
+    if (!SHELL.has(e.tool) || !citaORolador(comando) || resultado.deny !== undefined) return resultado
     // Com o guarda-dos-segredos, o resultado pode vir velado, e a saída real no aviso.
     const saida = [saidaDe(resultado.result, resultado.text), resultado.text ?? '', ...(resultado.context ?? [])].join('\n')
     if (lerSaida(saida).linhas.length === 0) return resultado
@@ -141,7 +151,7 @@ export const register: Register = on => {
     const novos: string[] = []
     const depois = antes === undefined ? undefined : await marcasDaCena($).catch(() => undefined)
     if (antes !== undefined && depois !== undefined && !mudou(antes, depois)) novos.push(AVISO)
-    if (!lembrado && pedeLembrete(saida)) {
+    if (!lembrado && chamaORolador(comando) && pedeLembrete(saida)) {
       lembrado = true
       novos.push(LEMBRETE)
     }

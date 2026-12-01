@@ -2,6 +2,8 @@
 // conversa e diz o que venceu. Nada fica guardado de uma mensagem pra outra,
 // então a conta sobrevive a uma recarga do mod. Quem chama é o register.ts.
 
+import type { Gravou } from './disco'
+
 // O guia manda rodar o arquivista a cada ~10 respostas de jogo ("Arquivista").
 export const PERTO = 8
 export const VENCIDO = 10
@@ -16,7 +18,7 @@ export const NPC_VEZES = 2
 export const LONGA = 40
 export const PASSO = 10
 
-export type Uso = { tool: string; input: Record<string, unknown>; result?: unknown; isError?: boolean }
+export type Uso = { tool: string; input: Record<string, unknown>; result?: unknown; text?: string; isError?: boolean; tool_use_id?: string; gravou?: Gravou }
 export type Mensagem = { role: string; text: string; toolUses?: readonly Uso[]; toolResults?: readonly unknown[] }
 
 const barras = (s: string) => s.replace(/\\+/g, '/').normalize('NFC')
@@ -24,37 +26,59 @@ const caminho = (u: Uso) => (typeof u.input.file_path === 'string' ? barras(u.in
 const comando = (u: Uso) => ((u.tool === 'Bash' || u.tool === 'PowerShell') && typeof u.input.command === 'string' ? barras(u.input.command) : '')
 const GRAVA = new Set(['Edit', 'Write', 'MultiEdit'])
 
+// O comando velado que termina com erro perde a marca do programa: o
+// guarda-dos-segredos o grava como um resultado comum que começa assim.
+const VELADO_COM_ERRO = '🔒 lado do mestre · terminou com erro'
+export function falhou(u: { result?: unknown; text?: unknown; isError?: boolean }): boolean {
+  if (u.isError === true) return true
+  const saida = u.result !== null && typeof u.result === 'object' ? (u.result as { stdout?: unknown }).stdout : u.result
+  return [saida, u.text].some(t => typeof t === 'string' && t.startsWith(VELADO_COM_ERRO))
+}
+
 // Um comando que grava: redirecionamento pra arquivo (não 2>&1 nem /dev/null),
 // sed -i, tee, ou os jeitos comuns do Python e do PowerShell.
 const COMANDO_GRAVA = /(^|[^0-9&>=-])>{1,2}\s*(?!\/dev\/null|&|\$null)["'\w./$~]|\bsed\s+-\w*i|\btee\b|write_text|\.write\(|open\([^)]*["'][wa]\+?["']|(Set|Add)-Content|Out-File/
 
 function leu(u: Uso, arquivo: string): boolean {
-  if (u.isError === true) return false
+  if (falhou(u)) return false
   if (u.tool === 'Read') return caminho(u).endsWith(`/${arquivo}`)
   if (u.tool === 'Grep') return typeof u.input.path === 'string' && barras(u.input.path).endsWith(`/${arquivo}`)
   return comando(u).includes(arquivo)
 }
 
 function gravou(u: Uso, casa: (texto: string) => boolean): boolean {
-  if (u.isError === true) return false
+  if (falhou(u)) return false
   if (GRAVA.has(u.tool)) return casa(caminho(u))
   const c = comando(u)
   return c !== '' && COMANDO_GRAVA.test(c) && casa(c)
 }
 
-const CENA = (t: string) => t.includes('Cena atual.md')
-const DIARIO_ARQ = (t: string) => t.includes('Diário da sessão.md')
+// Um comando que lê o arquivo (`cat`, `sed -n`, `head`, `Get-Content`...), e não só o
+// cita ou busca nele: o nome, ou uma variável, é o que o leitor recebe. Um
+// `cat > script <<E` com o nome lá dentro não lê.
+const LEITOR = /(?:^|[\n;&(]|\b(?:do|then|else)\s)\s*(?:cat|less|more|head|tail|sed -n|awk|type|Get-Content|gc)\s((?:"[^"\n]*"|'[^'\n]*'|[^\n;&|>"'])*)/g
+const leNoComando = (c: string, arquivo: string): boolean => c.includes(arquivo) && [...c.matchAll(LEITOR)].some(m => m[1]!.includes(arquivo) || m[1]!.includes('$'))
+
+function abriuArquivo(u: Uso, arquivo: string): boolean {
+  if (falhou(u)) return false
+  if (u.tool === 'Read') return caminho(u).endsWith(`/${arquivo}`)
+  return leNoComando(comando(u), arquivo)
+}
+
+// Com registro do disco (`disco.ts`), vale ele; sem, o texto da chamada.
+const gravouCena = (u: Uso): boolean => u.gravou?.cena ?? gravou(u, t => t.includes('Cena atual.md'))
+const gravouDiario = (u: Uso): boolean => u.gravou?.diario ?? gravou(u, t => t.includes('Diário da sessão.md'))
 const PROMPT = (t: string) => t.includes('Visual/Prompts/')
 
 // Regras, mods e arquitetura: resposta que grava nisso é criação, não jogo. Num
 // comando, só se ele não grava também a cena (o arquivista pode reler o guia no
 // mesmo comando), e sem contar os scripts de jogo (o rolador, o print do chat).
 const CRIACAO = /(^|[/"'\s])(AGENTS\.md|CLAUDE\.md|Patch notes\/|Mestre\/(?!scripts\/)|Templates\/|\.claude\/|\.exportar\/)/
-const deCriacao = (u: Uso) => gravou(u, t => CRIACAO.test(t)) && !(comando(u) !== '' && CENA(comando(u)))
+const deCriacao = (u: Uso) => gravou(u, t => CRIACAO.test(t)) && !(comando(u) !== '' && gravouCena(u))
 
 // NPC novo: um Write que criou o arquivo na pasta pública.
 function npcNovo(u: Uso): boolean {
-  if (u.tool !== 'Write' || u.isError === true || !/\/Campanhas\/[^/]+\/NPCs\/[^/]+\.md$/.test(caminho(u))) return false
+  if (u.tool !== 'Write' || falhou(u) || !/\/Campanhas\/[^/]+\/NPCs\/[^/]+\.md$/.test(caminho(u))) return false
   const r = u.result
   return !(r !== null && typeof r === 'object' && (r as { type?: unknown }).type === 'update')
 }
@@ -158,8 +182,8 @@ export function ler(mensagens: readonly Mensagem[], ligado = false): Situacao {
   lista.forEach((v, i) => {
     const leGuia = v.usos.some(u => leu(u, 'Guia do mestre.md'))
     // O início de sessão (e a releitura depois de compactar) lê o guia e a cena
-    // na mesma vez: é a assinatura que liga o relógio.
-    const abriu = leGuia && v.usos.some(u => leu(u, 'Cena atual.md')) && !v.usos.some(u => gravou(u, CENA))
+    // na mesma vez: é a assinatura que liga o relógio. Citar ou buscar não é ler.
+    const abriu = ['Guia do mestre.md', 'Cena atual.md'].every(a => v.usos.some(u => abriuArquivo(u, a))) && !v.usos.some(gravouCena)
     if (ehFim(v.texto)) fim = true
     else if (abriu) fim = false
     if (fim) {
@@ -169,8 +193,8 @@ export function ler(mensagens: readonly Mensagem[], ligado = false): Situacao {
       return
     }
     const criacao = v.usos.some(deCriacao)
-    const arquivou = v.usos.some(u => gravou(u, CENA))
-    const anotou = v.usos.some(u => gravou(u, DIARIO_ARQ))
+    const arquivou = v.usos.some(gravouCena)
+    const anotou = v.usos.some(gravouDiario)
     // Duas respostas de criação entre as últimas quatro pausam o relógio (sem
     // zerar a conta): uma só acontece no meio do jogo, e a que veio de "Regra:"
     // ou OOC nem conta. Gravar a cena ou o diário retoma, e também liga numa
@@ -192,7 +216,7 @@ export function ler(mensagens: readonly Mensagem[], ligado = false): Situacao {
       s.desdeArquivista = 0
       s.arquivistas += 1
       arquivistaEm = i
-      const gravacao = v.usos.map(u => gravou(u, CENA)).lastIndexOf(true)
+      const gravacao = v.usos.map(gravouCena).lastIndexOf(true)
       // Um comando só pode gravar a cena e reler o guia.
       relido = v.usos.slice(gravacao).some(u => leu(u, 'Guia do mestre.md'))
     } else if (leGuia) relido = true

@@ -193,3 +193,41 @@ test('sem rolagem, o resultado velado é só o cadeado', async ($, on) => {
   expect(r.result.stdout).toBe('🔒 lado do mestre')
   expect(r.context.join('\n')).not.toContain('são públicas')
 })
+
+// O comando que falha também é velado: o erro traz o que ele imprimiu antes.
+const FALHA = (texto: string) => ({ isError: true, result: texto, text: texto })
+
+test('comando com erro: a conversa grava o cadeado com a marca, e o mestre recebe o erro', async ($, on) => {
+  on('tool.call', () => FALHA('Exit code 1\no vilão é X') as never)
+  const r: any = await $.tool.call({ tool: 'Bash', command: 'cat "Campanhas/Saga Teste/Segredos/Campanha/Cena.md"; false' } as never)
+  expect(r.isError).toBeUndefined()
+  expect(r.result.stdout).toBe('🔒 lado do mestre · terminou com erro')
+  expect(r.result.stderr).toBe('')
+  expect(r.context.join('\n')).toContain('TERMINOU COM ERRO')
+  expect(r.context.join('\n')).toContain('o vilão é X')
+})
+
+test('comando com erro: a rolagem fica à vista', async ($, on) => {
+  on('tool.call', () => FALHA(`Exit code 1\n# Heroína: Percepção\n${DADO}\no vilão é X`) as never)
+  const r: any = await $.tool.call({ tool: 'Bash', command: `${GRAVA} && ${ROLA}; false` } as never)
+  expect(r.result.stdout).toBe(`🔒 lado do mestre · terminou com erro\n# Heroína: Percepção\n${DADO}`)
+})
+
+test('erro fora da pasta, de comando que só lista e de ferramenta de arquivo ficam como vieram', async ($, on) => {
+  on('tool.call', () => FALHA('Exit code 1\nalgo') as never)
+  on('fs.exists', () => ({ value: true }))
+  for (const e of [
+    { tool: 'Bash', command: 'cat nada.md' },
+    { tool: 'Bash', command: 'git add "Campanhas/Saga Teste/Segredos/Campanha/Cena.md"' },
+    { tool: 'Read', file_path: `${SEGREDOS}/Campanha/Nada.md` },
+  ]) {
+    const r: any = await $.tool.call(e as never)
+    expect([e, r.isError, r.text]).toEqual([e, true, 'Exit code 1\nalgo'])
+  }
+})
+
+test('comando com erro cuja saída cita a pasta também é velado', async ($, on) => {
+  on('tool.call', () => FALHA('Exit code 2\nCampanhas/Saga Teste/Segredos/Campanha/Cena.md:3: o vilão é X') as never)
+  const r: any = await $.tool.call({ tool: 'Bash', command: 'grep -rn vilão . ; false' } as never)
+  expect(r.result.stdout).toBe('🔒 lado do mestre · terminou com erro')
+})

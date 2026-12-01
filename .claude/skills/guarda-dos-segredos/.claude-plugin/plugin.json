@@ -1,5 +1,5 @@
 {
   "name": "guarda-dos-segredos",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Esconde da tela as chamadas de ferramenta que leem ou gravam na pasta de segredos das sagas e recusa as edições que o AGENTS.md proíbe lá, e nome que só existe nos segredos em nota pública, lista de tarefas e recap."
 }

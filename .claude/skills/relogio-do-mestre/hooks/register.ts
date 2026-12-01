@@ -9,10 +9,12 @@
 // Também lembra que anunciar não é ir, quando a mensagem de quem joga fala em
 // sair ou mudar de lugar.
 //
-// Lê as mensagens da conversa e o `_campanha.md` (módulo de imagens). Não abre
-// nada em `Segredos/`, não grava nada e não envia nada.
+// Lê as mensagens da conversa, o `_campanha.md` (módulo de imagens) e a data e o
+// tamanho da cena e do diário. Não abre nada em `Segredos/`, não grava nada no vault
+// e não envia nada.
 
 import type { EngineInterface, Register } from 'claude-code'
+import { anotar, citaACena, gravados, marcas, mudou, registrar } from './disco'
 import { anuncia, AVISO_ANUNCIO, avisoLonga, avisos, degrau, ehFim, foraDoJogo, imagensLigadas, ler, pastaDaCampanha, situacaoTexto } from './regras'
 import type { Mensagem } from './regras'
 
@@ -26,7 +28,7 @@ let registrado = false
 
 async function mensagensDe($: EngineInterface): Promise<readonly Mensagem[]> {
   const lidas: unknown = await $.session.messages({ last: ULTIMAS })
-  return Array.isArray(lidas) ? (lidas as readonly Mensagem[]) : []
+  return Array.isArray(lidas) ? anotar(lidas as readonly Mensagem[], await gravados($)) : []
 }
 
 async function percentualDe($: EngineInterface): Promise<number | undefined> {
@@ -102,11 +104,23 @@ export const register: Register = on => {
     return { ...r, additionalContext: [...(r.additionalContext ?? []), aviso] }
   }).catch(($, e, next) => next(e))
 
+  // O que cada chamada que cita a cena ou o diário gravou de verdade.
+  on('tool.call', async ($, e, next) => {
+    const antes = citaACena(e as never) ? await marcas($).catch(() => undefined) : undefined
+    const r = await next(e)
+    if (antes === undefined) return r
+    const depois = await marcas($).catch(() => undefined)
+    if (depois !== undefined) await registrar($, e.tool_use_id, mudou(antes, depois))
+    return r
+    // Erro do mod não derruba a chamada: ela segue como veio.
+  }).catch(($, e, next) => next(e))
+
+  // Só pra quem joga: a resposta aparece na tela e não vai pro modelo.
   on('command.run', { command: 'clock' }, async ($, e) => {
     const pedido = e.args.trim().toLowerCase()
     if (pedido === 'off') modo = 'off'
     else if (pedido === 'on') modo = 'on'
     const s = ler(await mensagensDe($), modo === 'on')
-    return { text: situacaoTexto(s, modo === 'off', await percentualDe($)) }
+    return { text: situacaoTexto(s, modo === 'off', await percentualDe($)), isTextDisplayOnly: true as const }
   })
 }

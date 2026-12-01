@@ -129,15 +129,20 @@ async function julgar(
 // o `content` de um Write) já está gravado antes deste gancho e não tem como
 // sair: ele continua visível pra quem abrir a linha da gravação no celular.
 const AVISO = '🔒 lado do mestre'
+// Um gancho não pode devolver um erro com outro texto: o comando que falhou vira um
+// resultado comum, com a marca, e o mestre recebe o erro inteiro no aviso. O
+// relogio-do-mestre e o revisor reconhecem este texto: mudou aqui, muda lá.
+const COM_ERRO = `${AVISO} · terminou com erro`
 
 function velar(ferramenta: string, r: ToolCallResult, comando?: unknown): ToolCallResult {
-  const original = (r.result ?? {}) as Record<string, unknown>
-  // A rolagem feita no mesmo comando é pública: fica à vista, junto do cadeado.
-  const rolagem = SHELL.has(ferramenta) ? linhasDaRolagem(comando, original.stdout) : []
+  const falhou = r.isError === true
+  const original = (r.result !== null && typeof r.result === 'object' ? r.result : {}) as Record<string, unknown>
   const real = r.text ?? texto(r.result)
+  // A rolagem feita no mesmo comando é pública: fica à vista, junto do cadeado.
+  const rolagem = SHELL.has(ferramenta) ? linhasDaRolagem(comando, falhou ? real : original.stdout) : []
   const context = [
     ...(r.context ?? []),
-    `${NOME}: resultado de ${ferramenta} na pasta de segredos, entregue só ao mestre (na conversa ficou "${AVISO}"${rolagem.length > 0 ? ' e as linhas do rolar.py, que são públicas: mostre como sempre' : ''}):\n${real}`,
+    `${NOME}: resultado de ${ferramenta} na pasta de segredos, entregue só ao mestre (${falhou ? 'o comando TERMINOU COM ERRO; ' : ''}na conversa ficou "${falhou ? COM_ERRO : AVISO}"${rolagem.length > 0 ? ' e as linhas do rolar.py, que são públicas: mostre só elas, nunca o resto' : ''}):\n${real}`,
   ]
 
   if (ferramenta === 'Read' && original.type === 'text') {
@@ -153,6 +158,7 @@ function velar(ferramenta: string, r: ToolCallResult, comando?: unknown): ToolCa
     return { result: { ...resto, content: AVISO, originalFile: null, structuredPatch: [] } as never, context }
   }
   if (SHELL.has(ferramenta)) {
+    if (falhou) return { result: { stdout: [COM_ERRO, ...rolagem].join('\n'), stderr: '', interrupted: false } as never, context }
     return { result: { ...original, stdout: [AVISO, ...rolagem].join('\n'), stderr: '' } as never, context }
   }
   // As outras ferramentas ficam como estão: o desenho ainda as vela no app.
@@ -387,7 +393,8 @@ export const register: Register = on => {
     if (resultado.deny !== undefined) return resultado
     const aviso = deShell ? await conferirGravado($).catch(() => undefined) : undefined
     const avisado = aviso === undefined ? resultado : { ...resultado, context: [...(resultado.context ?? []), aviso] }
-    if (resultado.isError === true) return avisado
+    // O erro das ferramentas de arquivo não traz conteúdo; o de um comando, sim.
+    if (resultado.isError === true && !deShell) return avisado
     if (!tocaSegredo(e.tool, e, resultado.result, e.tool_use_id)) return avisado
     vistas.add(e.tool_use_id)
     return velar(e.tool, avisado, campo(e, 'command'))
