@@ -79,6 +79,29 @@ export function foraDoJogo(texto: string): boolean {
   return resto.trim() === ''
 }
 
+// O que quem joga escreveu fora dos "(OOC ...)".
+export function semOOC(texto: string): string {
+  let saida = ''
+  let fundo = 0
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i]!
+    if (fundo === 0 && c === '(' && /^\(\s*ooc\b/i.test(texto.slice(i, i + 12))) fundo = 1
+    else if (fundo > 0) fundo += c === '(' ? 1 : c === ')' ? -1 : 0
+    else saida += c
+  }
+  return saida
+}
+
+// Anúncio ou preparo de deslocamento: "vou pro pátio", "bora", "quem vem?", "se
+// prepara pra sair". Na dúvida acende: é só um lembrete.
+const ANUNCIO =
+  /(?<!\p{L})(vou (indo|nessa|dormir|descer|subir|sair|voltar|embora|lá|aí|at[ée]|pr[oa]s?|para|n[oa]s?|ao|à)|(se|me) prepar(a|o|ando)|indo (embora|pr[oa]s?|para|at[ée]|em dire[çc][ãa]o)|em dire[çc][ãa]o|bora|quem (vem|vai)|v(em|amos) (comigo|junto)|vamos(?! ver)|vai (pr[oa]s?|para|at[ée]|em dire[çc][ãa]o|embora)|segu(e|indo) (ele|ela|eles|elas)|levanta (pra|para) (ir|sair))(?!\p{L})/iu
+
+export const anuncia = (texto: string): boolean => ANUNCIO.test(semOOC(texto))
+
+export const AVISO_ANUNCIO =
+  'anunciar não é ir, preparar não é fazer (guia, "Quem fala pelo quê"): a mensagem fala em sair, ir ou mudar de lugar. Narre só até onde foi dito e pare na reação de quem ouviu. Se não tem certeza de que a personagem vai agora, pergunte em (OOC) antes de mudá-la de lugar.'
+
 export const ehFim = (texto: string): boolean => /^(\/fim(\s|$)|fim de sess[aã]o(\s|[.!]|$))/i.test(texto.trim().normalize('NFC'))
 
 export type Vez = { texto: string; usos: Uso[]; respondeu: boolean }

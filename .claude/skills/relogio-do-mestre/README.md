@@ -9,7 +9,8 @@ O guia do mestre manda rodar o arquivista a cada ~10 respostas de jogo, anotar o
 - **diário parado:** 5 respostas de jogo sem linha nova, e depois a cada 3;
 - **arquivista sem releitura:** a cena foi gravada e o guia não foi relido depois (avisa uma vez);
 - **NPC novo sem prompt de imagem** (por 2 mensagens) e **20 respostas sem nenhum prompt**: só com o módulo de imagens ligado no `_campanha.md`;
-- **sessão longa:** a conversa passou de 40% da janela, e depois a cada 10%.
+- **sessão longa:** a conversa passou de 40% da janela, e depois a cada 10%;
+- **anunciar não é ir:** a mensagem de quem joga fala em sair, ir ou mudar de lugar ("vou pro pátio, quem vem?", "bora", "se prepara pra..."), fora dos trechos em OOC. O mestre narra só até onde foi dito e, sem certeza de que a personagem vai agora, pergunta em (OOC) antes.
 
 Como age sobre o mestre e não sobre a tela, vale no PC, no celular e no terminal. O aviso não leva nome nem fato do jogo.
 
@@ -25,6 +26,7 @@ Como age sobre o mestre e não sobre a tela, vale no PC, no celular e no termina
 - Se o arquivista foi bem feito: gravar a cena basta pra zerar.
 - Gravação por um script que não cita o nome do arquivo no comando.
 - Os avisos são lembretes: nada é barrado.
+- O de anunciar só reconhece português e algumas expressões. Aparece também quando a personagem vai mesmo, e deixa passar deslocamento dito de outro jeito. Em conversas de 10 a 23/11/2026, teria aparecido em 38 de 351 mensagens, inclusive em 2 das 5 respostas com erro de controle que quem joga corrigiu. As expressões foram escritas depois de ver esses erros.
 
 ## O que ele lê e guarda
 Lê as mensagens da conversa e o `_campanha.md`. Não abre a pasta de segredos, não grava nada e não envia nada. A conta sai das mensagens a cada vez, então sobrevive a uma recarga; só o `on`/`off` e o degrau de sessão longa já avisado se perdem. Cada aviso entra na conversa (umas 30 a 100 palavras).

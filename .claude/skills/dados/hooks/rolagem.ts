@@ -97,3 +97,19 @@ export function conferir(texto: string, doTurno: readonly Rolagem[], antes: read
 
   return problemas
 }
+
+// Todos os rótulos de uma saída (um comando pode chamar o script várias vezes).
+export const rotulos = (saida: string): string[] => Array.from(saida.matchAll(/^#\s+(.+?)\s*$/gm), m => m[1]!)
+
+// Dano, cura e iniciativa fazem parte de uma ação que segue: sem lembrete.
+const SEGUE = /\b(dano|cura|iniciativa)\b/i
+
+// O lembrete vale se há dado na saída e algum rótulo que não seja desses.
+export function pedeLembrete(saida: string): boolean {
+  if (lerSaida(saida).linhas.length === 0) return false
+  const nomes = rotulos(saida)
+  return nomes.length === 0 || nomes.some(n => !SEGUE.test(n))
+}
+
+export const LEMBRETE =
+  'dados (lembrete): se foi quem joga que pediu este dado, a resposta termina no que ele dá à personagem; nenhum NPC age ou fala depois. Não comente com quem joga.'

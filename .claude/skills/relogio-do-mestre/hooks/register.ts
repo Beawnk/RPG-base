@@ -6,11 +6,14 @@
 // este mod conta, lendo as mensagens da conversa, e junta um aviso à mensagem
 // de quem joga quando algo vence. O aviso vai só pro mestre.
 //
+// Também lembra que anunciar não é ir, quando a mensagem de quem joga fala em
+// sair ou mudar de lugar.
+//
 // Lê as mensagens da conversa e o `_campanha.md` (módulo de imagens). Não abre
 // nada em `Segredos/`, não grava nada e não envia nada.
 
 import type { EngineInterface, Register } from 'claude-code'
-import { avisoLonga, avisos, degrau, ehFim, foraDoJogo, imagensLigadas, ler, pastaDaCampanha, situacaoTexto } from './regras'
+import { anuncia, AVISO_ANUNCIO, avisoLonga, avisos, degrau, ehFim, foraDoJogo, imagensLigadas, ler, pastaDaCampanha, situacaoTexto } from './regras'
 import type { Mensagem } from './regras'
 
 const NOME = 'relogio-do-mestre'
@@ -56,6 +59,7 @@ async function avisosDaVez($: EngineInterface, texto: string): Promise<string[]>
   const s = ler(mensagens, modo === 'on')
   if (!s.jogo) return []
   const lista = avisos(s, await temImagens($, mensagens))
+  if (anuncia(texto)) lista.push(AVISO_ANUNCIO)
   const p = await percentualDe($)
   if (p !== undefined) {
     const d = degrau(p)

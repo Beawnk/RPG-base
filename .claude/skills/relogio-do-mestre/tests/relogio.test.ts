@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { avisos, degrau, ehFim, foraDoJogo, imagensLigadas, ler, pastaDaCampanha, vezes } from '../hooks/regras'
+import { anuncia, avisos, degrau, ehFim, foraDoJogo, imagensLigadas, ler, pastaDaCampanha, semOOC, vezes } from '../hooks/regras'
 import type { Mensagem, Uso } from '../hooks/regras'
 
 // Caminhos de mentira: nenhuma saga de verdade.
@@ -224,4 +224,27 @@ test('conversa longa avisa uma vez por degrau', async ($, on) => {
   expect(r1.additionalContext[1]).toContain('sessão longa')
   const r2: any = await $.classic.UserPromptSubmit({ prompt: 'ela senta' } as never)
   expect(r2.additionalContext).toEqual(['de outro'])
+})
+
+test('anúncio: o que acende e o que não', () => {
+  for (const t of ['"Eu vou pro pátio, quem vem?" ela fala.', 'Ela se prepara pra tomar banho.', '"Bora" ela sorri.', '"Vou indo também, boa noite"', 'Ela vai em direção ao elevador.', 'Ela segue ele até a porta.', '"Vou até o porto."', 'ela vai pra cozinha']) expect([t, anuncia(t)]).toEqual([t, true])
+  for (const t of ['Ela lê o bilhete de novo.', '"Vou te contar uma coisa"', '"Vamos ver no que dá"', 'Ela tem vontade de chorar.', '"Embora eu goste, não."', '(OOC: depois vou pro pátio) Ela senta.', '"Ele vai gostar"']) expect([t, anuncia(t)]).toEqual([t, false])
+})
+
+test('semOOC tira só os parênteses de OOC, com os de dentro', () => {
+  expect(semOOC('(OOC: vou (já) sair) Ela (cansada) senta.')).toBe(' Ela (cansada) senta.')
+  expect(semOOC('Ela senta. (ooc: bora')).toBe('Ela senta. ')
+})
+
+test('anúncio: o lembrete chega em jogo; fora dele, em OOC e com o relógio desligado, não', async ($, on) => {
+  const m: Mensagem[] = [...INICIO, ...jogar(2)]
+  motor(on, m)
+  on('command.register', () => ({ value: { command: 'clock' } }))
+  const avisa = async (prompt: string) => ((await $.classic.UserPromptSubmit({ prompt } as never)) as any).additionalContext.some((t: string) => t.includes('anunciar não é ir'))
+  await $.command.run({ command: 'clock', args: 'on' } as never)
+  expect(await avisa('"Eu vou pro pátio, quem vem?"')).toBe(true)
+  expect(await avisa('ela senta')).toBe(false)
+  expect(await avisa('(OOC: vou pro pátio)')).toBe(false)
+  await $.command.run({ command: 'clock', args: 'off' } as never)
+  expect(await avisa('"Eu vou pro pátio, quem vem?"')).toBe(false)
 })

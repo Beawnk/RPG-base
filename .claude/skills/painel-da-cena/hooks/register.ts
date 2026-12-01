@@ -11,11 +11,16 @@
 // Lê só notas públicas: a `Cena atual.md` modificada por último em
 // `Campanhas/<saga>/<campanha>/`, as notas de `Campanhas/<saga>/Personagens/` e
 // as de quem e de onde a cena cita. Nunca abre nada dentro de `Segredos/`.
+//
+// `/reflect <nome>` mostra o bloco Agora da nota pública de uma entidade da saga,
+// só na tela: a resposta não vai pro modelo.
 
 import type { EngineInterface, Register } from 'claude-code'
 import { barraTexto, corDaBarra, frontmatter, lerCena, lerPersonagem, resumo } from './ler'
 import { barrasAlt, barrasSvg } from './desenho'
 import type { Cena, Personagem } from './ler'
+import { lerPedido, listar, mostrar, PASTAS, responder } from './reflect'
+import type { Nota } from './reflect'
 import {
   curto, ENCOLHER, faixaSvg, fotoDe, imagemDoLugar, inteiraSvg, LADO, LARGURA_DO_LUGAR, lugarDaCena, MAXIMO, mimeDe, plantaSvg, presentes, retratoSvg,
 } from './retratos'
@@ -228,17 +233,12 @@ async function abrirForaDoApp($: EngineInterface, caminho: string): Promise<void
   })
 }
 
-async function carregar($: EngineInterface): Promise<void> {
-  const raiz = raizDoVault($.plugin.root, await $.session.cwd())
-  const campanhas = `${raiz}/Campanhas`
-  if (!(await $.fs.exists(campanhas))) {
-    cena = undefined
-    personagens = []
-    return
-  }
+// A campanha ativa: a da `Cena atual.md` gravada por último.
+type Ativa = { saga: string; campanha: string; quando: number }
 
-  // A campanha ativa: a da `Cena atual.md` gravada por último.
-  let achada: { saga: string; campanha: string; quando: number } | undefined
+async function campanhaAtiva($: EngineInterface, campanhas: string): Promise<Ativa | undefined> {
+  if (!(await $.fs.exists(campanhas))) return undefined
+  let achada: Ativa | undefined
   for (const saga of await pastas($, campanhas)) {
     for (const campanha of await pastas($, `${campanhas}/${saga.name}`)) {
       const arquivos = await $.fs.list(seguro(`${campanhas}/${saga.name}/${campanha.name}`))
@@ -248,6 +248,42 @@ async function carregar($: EngineInterface): Promise<void> {
       }
     }
   }
+  return achada
+}
+
+// As notas públicas de entidade da saga.
+async function notasDe($: EngineInterface, saga: string): Promise<Nota[]> {
+  const saida: Nota[] = []
+  const ler = async (caminho: string, pasta: string): Promise<void> => {
+    for (const e of await $.fs.list(seguro(caminho))) {
+      if (/^[._]/.test(e.name)) continue
+      if (e.kind === 'dir' && e.name !== 'Segredos') await ler(`${caminho}/${e.name}`, pasta)
+      else if (e.kind === 'file' && e.name.endsWith('.md')) saida.push({ nome: e.name.slice(0, -3).normalize('NFC'), pasta, caminho: `${caminho}/${e.name}` })
+    }
+  }
+  for (const pasta of PASTAS) if (await $.fs.exists(`${saga}/${pasta}`)) await ler(`${saga}/${pasta}`, pasta)
+  return saida.sort((a, b) => a.nome.localeCompare(b.nome))
+}
+
+async function reflect($: EngineInterface, args: string): Promise<string> {
+  const campanhas = `${raizDoVault($.plugin.root, await $.session.cwd())}/Campanhas`
+  const ativa = await campanhaAtiva($, campanhas)
+  if (ativa === undefined) return 'Nenhuma `Cena atual.md` encontrada em `Campanhas/`.'
+  const saga = `${campanhas}/${ativa.saga}`
+  const notas = await notasDe($, saga)
+  const { nome, tudo } = lerPedido(args)
+  if (nome === '') {
+    const texto = String(await $.fs.read(seguro(`${saga}/${ativa.campanha}/Cena atual.md`)))
+    return listar(notas, presentes(texto).map(l => l.nome))
+  }
+  const achada = responder(nome, notas)
+  return typeof achada === 'string' ? achada : mostrar(achada, String(await $.fs.read(seguro(achada.caminho))), tudo)
+}
+
+async function carregar($: EngineInterface): Promise<void> {
+  const raiz = raizDoVault($.plugin.root, await $.session.cwd())
+  const campanhas = `${raiz}/Campanhas`
+  const achada = await campanhaAtiva($, campanhas)
   if (achada === undefined) {
     cena = undefined
     personagens = []
@@ -311,10 +347,17 @@ export const register: Register = on => {
       name: 'cena',
       description: 'Mostra a cena atual e o estado da personagem. "/cena painel" ou "/cena widget" escolhe como o painel abre.',
     })
+    await $.command.register({
+      name: 'reflect',
+      description: 'Mostra o que vale hoje na nota pública de um NPC, lugar, item ou facção. "/reflect nome tudo" mostra o bloco Agora inteiro.',
+    })
     await atualizar($)
     void abrir($, false).catch(() => {})
     return resultado
   })
+
+  // Só pra quem joga: a resposta aparece na tela e não vai pro modelo.
+  on('command.run', { command: 'reflect' }, async ($, e) => ({ text: await reflect($, e.args), isTextDisplayOnly: true as const }))
 
   on('command.run', { command: 'cena' }, async ($, e) => {
     const pedido = e.args.trim().toLowerCase()

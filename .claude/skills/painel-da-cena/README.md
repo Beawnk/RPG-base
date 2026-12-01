@@ -20,6 +20,18 @@ O comando `/cena` mostra o mesmo resumo como texto na conversa, para onde o pain
 - **Tamanho:** cada imagem do painel cabe em 131 mil caracteres, então o mod pede ao Windows (PowerShell) uma miniatura, guarda e só refaz se o arquivo mudar. Não grava nada no vault. Em outro sistema, só entra foto de até uns 95 KB, e as outras ficam com a inicial; "fora do app" também só funciona no Windows.
 - Só no painel grande do app. O widget e o terminal ficam sem imagem, e o celular (Remote Control) não abre o painel.
 
+## O /reflect
+`/reflect <nome>` mostra o que vale hoje na nota pública de uma personagem, NPC, lugar, item ou facção: a linha do essencial e o bloco Agora, resumido. `/reflect <nome> tudo` mostra o bloco inteiro, e `/reflect` sozinho lista quem está na cena e os nomes.
+
+- **Só na tela:** a resposta não vai pro modelo, então não gasta a conversa, e o mestre não fica sabendo o que foi consultado. Claude Code antigo pode ignorar isso e mandar o texto.
+- **O resumo:** "Onde e como está" ("Como está agora", num lugar) e "Em aberto" entram sempre inteiros. De "Com a personagem" entram só a aprovação (o número e a faixa) e a última mudança dela, com o motivo, tirada do Histórico da nota; em quem não tem aprovação, a primeira frase (a atitude). Os campos que começam com "O que" e o "Coisas" ficam pro `tudo`. De outro campo comprido entram os primeiros itens, até umas 60 palavras. O fim da resposta diz o que ficou de fora.
+- **A última mudança** é a última linha do Histórico com uma marca como `(+5, médio)` ou `(−1)`; sem nenhuma, fica só a aprovação.
+- **O nome:** inteiro ou um pedaço, com ou sem acento, só na saga da campanha ativa. Se serve a mais de uma nota, ele lista; se não acha, sugere as parecidas.
+- **Sem Agora:** só a linha do essencial.
+- **Segredos:** as pastas de segredos nunca são abertas. Um bloco `[!segredo]` e a linha que aponta pro arquivo de segredo, se estiverem na nota, não aparecem. O resto é o que está escrito nela, que pode estar um passo atrás da cena.
+
+**Medido em 2026-12-01** nas 25 notas públicas de uma saga, 20 com Agora: o resumo tem 214 palavras na mediana e 637 no maior; o `tudo`, 587 e 2.446.
+
 ## Como aparece
 - **No app (e no celular, se ele mostrar o painel):** três cartões (a cena; cada personagem, com barras desenhadas em SVG, uma cor por recurso e em segmentos quando o máximo é até 12; a situação, com os relógios que abrem e fecham).
 - **Como widget**, a forma pequena do app desktop: campanha, hora, lugar, barras finas e uma linha de perigos e relógios, pra ler de relance. Onde o widget fica (num canto da conversa ou na coluna ao lado dela) quem decide é o app e quem joga, porque nenhuma chamada move um widget.
@@ -31,6 +43,7 @@ O comando `/cena` mostra o mesmo resumo como texto na conversa, para onde o pain
 Só notas públicas, e nunca nada dentro de `Segredos/`:
 
 - as notas e as imagens de `Visual/` que a cena pede (acima);
+- no `/reflect`, a nota pedida, em `Personagens/`, `NPCs/`, `Lugares/`, `Itens/` ou `Facções/` da saga;
 - a campanha é a da `Campanhas/<saga>/<campanha>/Cena atual.md` gravada por último;
 - as personagens são as notas de `Campanhas/<saga>/Personagens/` que não estão mortas e que dizem a campanha no frontmatter (`campanha:` ou `campanhas:`); se nenhuma disser, todas as vivas da saga.
 

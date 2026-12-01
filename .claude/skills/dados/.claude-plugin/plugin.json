@@ -1,5 +1,5 @@
 {
   "name": "dados",
-  "version": "0.1.0",
-  "description": "Confere se toda rolagem citada pelo mestre veio do rolar.py e foi mostrada (o selo), e desenha os dados de cada rolagem no app (o cartão)."
+  "version": "0.3.0",
+  "description": "Confere se toda rolagem citada pelo mestre veio do rolar.py e foi mostrada (o selo), desenha os dados de cada rolagem no app (o cartão) e avisa o mestre se a dificuldade que ele ia gravar junto do dado não foi pro disco e, junto da rolagem, de que a cena não anda depois do dado."
 }

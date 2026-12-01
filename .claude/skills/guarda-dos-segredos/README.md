@@ -11,6 +11,8 @@ Tudo o que é secreto numa saga mora em `Campanhas/<saga>/Segredos/` (`AGENTS.md
 
 O que fica à vista, porque não mostra conteúdo: comando que só lista nomes (`git status`, `git add`, `git commit`, `git push`, `git log` sem diff, `ls`) e saída em que toda linha é só um caminho. Uma saga que não existe em `Campanhas/` deste vault (um vault de teste) também não conta. Na dúvida, vela: comando com variável, pipe, redirecionamento ou opção fora da lista, e curinga no lugar da saga.
 
+**A rolagem fica à vista.** O mestre costuma gravar a dificuldade nos segredos e rolar no mesmo comando, e a saída do `rolar.py` é pública. Se o comando chama o script, o resultado velado mostra o cadeado e as linhas no formato exato do script cuja expressão está no comando (ou qualquer uma nesse formato, se o comando usa variável), com o rótulo logo acima se ele também está. O resto segue velado. Nas 59 linhas de rolagem de 15 a 23/11/2026, todas ficariam à vista; 4 rótulos, montados com variável, não. Um arquivo secreto impresso no mesmo comando com uma rolagem copiada da mesma expressão a mostraria.
+
 O caminho de exemplo `Campanhas/<saga>/Segredos/`, que as notas públicas usam pra explicar onde fica a pasta, não conta: uma busca ou um diff no `AGENTS.md` continua visível. Nenhuma pasta de verdade tem `<` ou `>` no nome, então o que é de uma saga real continua velado, mesmo quando aparece na mesma saída que o exemplo.
 
 ## Os nomes
@@ -32,7 +34,7 @@ Sozinho. O Claude Code carrega como plugin toda pasta de `.claude/skills/` que t
 Em `.claude/settings.json` do vault, `"enabledPlugins": { "guarda-dos-segredos@skills-dir": false }`. Ou apague esta pasta.
 
 ## No celular
-O app do celular (Remote Control) desenha a conversa a partir do que fica gravado, sem passar pelo desenho dos mods. Por isso o mod também vela o **resultado gravado** de Read, Edit, Write e Bash na pasta: fica "🔒 lado do mestre" (no Edit e no Write, sem o arquivo de antes e sem o diff), e o conteúdo real chega ao mestre num aviso à parte que quem joga não vê.
+O app do celular (Remote Control) desenha a conversa a partir do que fica gravado, sem passar pelo desenho dos mods. Por isso o mod também vela o **resultado gravado** de Read, Edit, Write e Bash na pasta: fica "🔒 lado do mestre", mais as linhas da rolagem, se houver (no Edit e no Write, sem o arquivo de antes e sem o diff), e o conteúdo real chega ao mestre num aviso à parte que quem joga não vê.
 
 ## O que ele não cobre
 - O texto que o mestre escreve na própria chamada de gravação: o trecho procurado e o trecho novo de um Edit, o conteúdo de um Write. Ele é gravado antes de qualquer mod agir e aparece pra quem abrir a linha no celular.

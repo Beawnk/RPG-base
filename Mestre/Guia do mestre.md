@@ -103,7 +103,7 @@ Quem joga fala pelas palavras, ações, pensamentos, sentimentos e memórias da 
 O segundo erro é o mais comum: narrar a reação da personagem junto com o ataque. A cena para quando o perigo chega, não depois. E nas transições de rotina, que parecem inofensivas:
 
 - **Preparar não é fazer.** Se a personagem *se prepara* pra X, narre o preparo e o que ela percebe ali, e pare antes de X.
-- **Anunciar não é ir** (por quê: quem joga costuma querer ver a resposta dos outros e fazer outras coisas antes de sair). "Vou pro pátio, quem vem?" é fala, não deslocamento: narre a reação de quem ouviu e pare. Só mude a personagem de lugar quando quem joga narrar o movimento ou confirmar.
+- **Anunciar não é ir** (por quê: quem joga costuma querer ver a resposta dos outros e fazer outras coisas antes de sair). "Vou pro pátio, quem vem?" é fala, não deslocamento: narre a reação de quem ouviu e pare. Só mude a personagem de lugar quando quem joga narrar o movimento ou confirmar. Sem certeza de que a personagem vai agora, pergunte em `(OOC)` antes de mudá-la de lugar.
 - **Nada de jeito de agir que quem joga não deu**, nem no passado: pressa, descuido, capricho.
 
 > Errado: (quem joga: "ela abre a mochila e pega umas coisas pra ir se lavar no rio") "As roupas que ela enfiou às pressas estão emboladas. Na trilha, cheiro de pinho. A água do rio está gelada..."

@@ -20,7 +20,7 @@
 import type { EngineInterface, Register, ToolCallResult } from 'claude-code'
 import { Nomes, posicoes } from './nomes'
 import type { Lugar, Nota } from './nomes'
-import { PASTA, barras, chaveDaSaga, cita, eDaPasta as daPasta, inofensivo, soCaminhos } from './regras'
+import { PASTA, barras, chaveDaSaga, cita, eDaPasta as daPasta, inofensivo, linhasDaRolagem, soCaminhos } from './regras'
 import type { Sagas } from './regras'
 
 const NOME = 'guarda-dos-segredos'
@@ -130,12 +130,14 @@ async function julgar(
 // sair: ele continua visível pra quem abrir a linha da gravação no celular.
 const AVISO = '🔒 lado do mestre'
 
-function velar(ferramenta: string, r: ToolCallResult): ToolCallResult {
+function velar(ferramenta: string, r: ToolCallResult, comando?: unknown): ToolCallResult {
   const original = (r.result ?? {}) as Record<string, unknown>
+  // A rolagem feita no mesmo comando é pública: fica à vista, junto do cadeado.
+  const rolagem = SHELL.has(ferramenta) ? linhasDaRolagem(comando, original.stdout) : []
   const real = r.text ?? texto(r.result)
   const context = [
     ...(r.context ?? []),
-    `${NOME}: resultado de ${ferramenta} na pasta de segredos, entregue só ao mestre (na conversa ficou "${AVISO}"):\n${real}`,
+    `${NOME}: resultado de ${ferramenta} na pasta de segredos, entregue só ao mestre (na conversa ficou "${AVISO}"${rolagem.length > 0 ? ' e as linhas do rolar.py, que são públicas: mostre como sempre' : ''}):\n${real}`,
   ]
 
   if (ferramenta === 'Read' && original.type === 'text') {
@@ -151,7 +153,7 @@ function velar(ferramenta: string, r: ToolCallResult): ToolCallResult {
     return { result: { ...resto, content: AVISO, originalFile: null, structuredPatch: [] } as never, context }
   }
   if (SHELL.has(ferramenta)) {
-    return { result: { ...original, stdout: AVISO, stderr: '' } as never, context }
+    return { result: { ...original, stdout: [AVISO, ...rolagem].join('\n'), stderr: '' } as never, context }
   }
   // As outras ferramentas ficam como estão: o desenho ainda as vela no app.
   return r
@@ -388,7 +390,7 @@ export const register: Register = on => {
     if (resultado.isError === true) return avisado
     if (!tocaSegredo(e.tool, e, resultado.result, e.tool_use_id)) return avisado
     vistas.add(e.tool_use_id)
-    return velar(e.tool, avisado)
+    return velar(e.tool, avisado, campo(e, 'command'))
   }).catch(($, e, next) =>
     next.called ? next(e) : { deny: `${NOME}: a guarda falhou ao conferir esta chamada. Tente de novo.` },
   )

@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import { linhasDaRolagem } from '../hooks/regras'
 
 // Caminhos de mentira: nenhuma saga de verdade.
 const SAGA = 'C:\\Vault\\Campanhas\\Saga Teste'
@@ -157,4 +158,38 @@ test('leitura de nota pública fica como veio', async ($, on) => {
   const r: any = await $.tool.call({ tool: 'Read', file_path: `${SAGA}/NPCs/Fulano.md` })
   expect(r.result.file.content).toBe('# Fulano')
   expect(r.context).toBeUndefined()
+})
+
+// A rolagem feita no mesmo comando que toca a pasta é pública.
+const GRAVA = 'echo "- Percepção: dificuldade 15" >> "Campanhas/Saga Teste/Segredos/Campanha/Cena.md"'
+const ROLA = 'python Mestre/scripts/rolar.py 3d20h+5 -r "Heroína: Percepção"'
+const DADO = '3d20h+5: [18, 4, 2] -> maior 18 + 5 = 23'
+
+test('rolagem: as linhas certas', () => {
+  const c = `${GRAVA} && ${ROLA}`
+  expect(linhasDaRolagem(c, `# Heroína: Percepção\r\n${DADO}\r\n`)).toEqual(['# Heroína: Percepção', DADO])
+  expect(linhasDaRolagem(c, '3d20h+5: [20, 4, 2] -> maior 20 + 5 = 25  (20 natural)')).toEqual(['3d20h+5: [20, 4, 2] -> maior 20 + 5 = 25  (20 natural)'])
+  // O resto da saída, um título que não é o rótulo e uma rolagem que o comando não fez.
+  expect(linhasDaRolagem(c, `o vilão é X\n# Plano do vilão\n${DADO}\n2d6+1: [3, 4] -> soma 7 + 1 = 8\n- dificuldade 15`)).toEqual([DADO])
+  // Com variável no comando, a expressão não está escrita nele.
+  expect(linhasDaRolagem(`${GRAVA}; for e in 1d20; do python Mestre/scripts/rolar.py $e; done`, '1d20: [7] -> soma 7 = 7')).toEqual(['1d20: [7] -> soma 7 = 7'])
+  // Sem o script no comando, uma rolagem copiada num segredo não aparece.
+  expect(linhasDaRolagem('cat x', DADO)).toEqual([])
+  expect(linhasDaRolagem(undefined, DADO)).toEqual([])
+})
+
+test('rolagem: a conversa grava o cadeado e só as linhas do dado; o mestre recebe tudo', async ($, on) => {
+  on('tool.call', () => ({ result: { stdout: `o vilão é X\n# Heroína: Percepção\n${DADO}\n`, stderr: 'segredo' } }))
+  const r: any = await $.tool.call({ tool: 'Bash', command: `${GRAVA} && ${ROLA}` } as never)
+  expect(r.result.stdout).toBe(`🔒 lado do mestre\n# Heroína: Percepção\n${DADO}`)
+  expect(r.result.stderr).toBe('')
+  expect(r.context.join('\n')).toContain('o vilão é X')
+  expect(r.context.join('\n')).toContain('são públicas')
+})
+
+test('sem rolagem, o resultado velado é só o cadeado', async ($, on) => {
+  on('tool.call', () => ({ result: { stdout: `o vilão é X\n${DADO}`, stderr: '' } }))
+  const r: any = await $.tool.call({ tool: 'Bash', command: 'cat "Campanhas/Saga Teste/Segredos/Campanha/Cena.md"' } as never)
+  expect(r.result.stdout).toBe('🔒 lado do mestre')
+  expect(r.context.join('\n')).not.toContain('são públicas')
 })

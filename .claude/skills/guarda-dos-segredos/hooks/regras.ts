@@ -63,3 +63,29 @@ export function soCaminhos(saida: string): boolean {
   const linhas = saida.split('\n').map(l => l.trim()).filter(l => l !== '')
   return linhas.length > 0 && linhas.every(l => /^([MADRCU?!]{1,2}\s+|\d+\s+)?"?([A-Za-z]:)?[^:*?"<>|+]*[\\/][^:*?"<>|+]*(\.\w{1,5}|\/)"?$/.test(l))
 }
+
+// As linhas públicas de uma rolagem, na saída de um comando velado: o AGENTS.md
+// manda mostrar a saída inteira do `rolar.py`, mesmo quando o mesmo comando grava
+// nos segredos. Só conta a linha no formato exato do script, com uma expressão
+// que está no comando (ou com variável no comando, que esconde a expressão), e o
+// rótulo logo acima, se ele também está no comando. O resto continua velado.
+const ROLADOR = /rolar\.py\b/
+const DADO = /^(\d*d\d+[hl]?(?:[+-]\d+)?): \[\d+(?:, \d+)*\] -> (?:maior|menor|soma) \d+(?: [+-] \d+)? = -?\d+(?:\s+\(20 natural\))?$/i
+
+export function linhasDaRolagem(comando: unknown, saida: unknown): string[] {
+  if (typeof comando !== 'string' || typeof saida !== 'string') return []
+  const i = comando.search(ROLADOR)
+  if (i < 0) return []
+  const depois = comando.slice(i)
+  const tem = (trecho: string) => depois.normalize('NFC').includes(trecho.normalize('NFC'))
+  const linhas = saida.split(/\r?\n/).map(l => l.trimEnd())
+  const publicas: string[] = []
+  linhas.forEach((l, k) => {
+    const expressao = DADO.exec(l)?.[1]
+    if (expressao === undefined || !(tem(expressao) || comando.includes('$'))) return
+    const rotulo = k > 0 ? /^# (.+)$/.exec(linhas[k - 1]!)?.[1] : undefined
+    if (rotulo !== undefined && tem(rotulo)) publicas.push(`# ${rotulo}`)
+    publicas.push(l)
+  })
+  return publicas
+}
