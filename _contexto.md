@@ -13,7 +13,7 @@ As regras de como mestrar estão no `AGENTS.md`. Este arquivo é o mapa: onde ca
 ├── CLAUDE.md               ponte pro AGENTS.md e instruções dos mods do Claude Code ("Mods do Claude Code"). Abaixo da marca "Só deste vault" pode ter o que só vale pro Claude Code aqui (não é exportado)
 ├── .claude/skills/
 │   ├── mestre/             skill `mestre`: um atalho que manda ler o guia do mestre. O conteúdo fica em Mestre/, não aqui. A cópia exportada leva a mesma skill também em .agents/skills/mestre/, pro Codex
-│   └── guarda-dos-segredos/  painel-da-cena/  dados/   mods, só do Claude Code (código que ele carrega sozinho com a pasta confiável; outras ferramentas ignoram), cada um com README.md e testes (`claude plugin test <pasta>`). Vela as chamadas que tocam Segredos/ e recusa gravação proibida lá; painel com a cena atual e as barras da ficha (`/cena`); confere as rolagens do rolar.py e desenha os dados
+│   └── guarda-dos-segredos/  painel-da-cena/  dados/  relogio-do-mestre/  revisor/   mods, só do Claude Code (código que ele carrega sozinho com a pasta confiável; outras ferramentas ignoram), cada um com README.md e testes (`claude plugin test <pasta>`). Vela as chamadas que tocam Segredos/ e recusa gravação proibida lá; painel com a cena atual e as barras da ficha (`/cena`); confere as rolagens do rolar.py e desenha os dados; conta as respostas e avisa o mestre do que venceu (`/clock`); confere com um modelo menor as notas e os segredos (só se ligado: `/check sempre` grava em `.claude/revisor.json`), e o commit do `/fim`, sem modelo
 ├── .exportar/              só no vault-fonte: o script que exporta o núcleo pra cópia neutra e os arquivos que só existem nela
 ├── Jogador.md              quem joga: nome, pronomes, por onde joga, quem rola os dados, lista de opções, preferências, estilo de imagem
 ├── _contexto.md            este mapa
@@ -40,7 +40,7 @@ As regras de como mestrar estão no `AGENTS.md`. Este arquivo é o mapa: onde ca
         ├── Segredos/            TUDO o que é secreto na saga, e só aqui. Fora desta pasta, toda nota é pública
         │   ├── Segredos da saga.md   o que atravessa campanhas e os ganchos de continuação
         │   ├── Entidades/            `<Nome> (segredo).md`: o lado oculto de cada NPC, lugar, item e facção; um por entidade, criado junto com a nota
-        │   └── <Nome da campanha>/   `Segredos.md` (ameaças, vilão, verdades, pistas planejadas; núcleo, com o índice), `Cena.md` (lado oculto da cena atual, dificuldades antes do dado) e, em campanha grande, `Agora.md` (lido sempre), `Companheiros/`, `Missões/`, `Arquivo.md`, `Material.md` (lidos quando o índice manda)
+        │   └── <Nome da campanha>/   `Segredos.md` (ameaças, vilão, verdades, pistas planejadas; núcleo, com o índice), `Cena.md` (lado oculto da cena atual, dificuldades antes do dado) e, em campanha grande, `Agora.md` (lido sempre), `Companheiros/`, `Missões/`, `Arquivo.md`, `Material.md` (lidos quando o índice manda). `Revisão.md`, se existe, é a lista do mod revisor (só Claude Code)
         └── <Nome da campanha>/
             ├── _campanha.md     premissa, tom, limites, dificuldade aberta ou secreta, módulos ligados, regras da casa desta campanha
             ├── Cena atual.md    só a cena de agora: onde, quando, quem, ameaças

@@ -86,7 +86,7 @@ test('busca cuja saída cita a pasta some; nota pública fica', async ($, on) =>
 
 test('comando de shell que cita a pasta some', async ($, on) => {
   motor(on)
-  const ui = await $.ui.mount({ ...LINHA('Bash', { command: 'git add "Campanhas/Saga Teste/Segredos/Campanha/Cena.md"' }), surface: 'mobile' })
+  const ui = await $.ui.mount({ ...LINHA('Bash', { command: 'cat "Campanhas/Saga Teste/Segredos/Campanha/Cena.md"' }), surface: 'mobile' })
   expect((await ui.find({ type: 'Text' }))?.text).toBe('🔒 Bash · lado do mestre')
   await ui.unmount()
 })

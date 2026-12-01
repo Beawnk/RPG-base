@@ -1,0 +1,5 @@
+{
+  "name": "relogio-do-mestre",
+  "version": "0.1.0",
+  "description": "Conta as respostas de jogo e avisa o mestre quando o arquivista, o diário, a releitura, um prompt de imagem ou o aviso de sessão longa venceram."
+}

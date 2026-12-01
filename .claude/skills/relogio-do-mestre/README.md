@@ -1,0 +1,36 @@
+# Relógio do mestre
+
+Mod do Claude Code para este vault. Só o Claude Code usa esta pasta; outros assistentes a ignoram.
+
+## O que faz
+O guia do mestre manda rodar o arquivista a cada ~10 respostas de jogo, anotar o diário na mesma resposta, reler "Antes de enviar" depois de cada arquivista e avisar cedo que a sessão está longa. O modelo não conta bem as próprias respostas; este mod conta. Quando algo vence, ele junta um aviso à mensagem de quem joga, que só o mestre recebe:
+
+- **Arquivista perto** (8 respostas de jogo desde o último) e **vencido** (da 10ª em diante, a cada mensagem, até rodar);
+- **diário parado:** 5 respostas de jogo sem linha nova, e depois a cada 3;
+- **arquivista sem releitura:** a cena foi gravada e o guia não foi relido depois (avisa uma vez);
+- **NPC novo sem prompt de imagem** (por 2 mensagens) e **20 respostas sem nenhum prompt**: só com o módulo de imagens ligado no `_campanha.md`;
+- **sessão longa:** a conversa passou de 40% da janela, e depois a cada 10%.
+
+Como age sobre o mestre e não sobre a tela, vale no PC, no celular e no terminal. O aviso não leva nome nem fato do jogo.
+
+`/clock` mostra a conta. `/clock off` desliga nesta conversa e `/clock on` liga (também numa conversa que ele não reconheceu como jogo).
+
+## O que ele conta
+- **Começa** quando o mestre lê, na mesma resposta, o guia e a `Cena atual.md` (o início de sessão), ou quando grava a cena ou o diário. **Para** no `/fim`.
+- **Resposta de jogo:** toda resposta a quem joga, menos a mensagem só em `(OOC ...)`, `Cheat:`, `Regra:`, comando, e a resposta em que o mestre gravou regra, mod ou template. Duas dessas entre as últimas quatro pausam o relógio, sem zerar, até a cena ou o diário ser gravado.
+- **Arquivista feito:** a `Cena atual.md` foi gravada. **Diário em dia:** o `Diário da sessão.md` foi gravado. Vale pelas ferramentas de arquivo e por comando de shell que cite o arquivo.
+
+## O que ele não cobre
+- Mudança de lugar ou de hora na ficção, que também vence o arquivista: ele só conta respostas.
+- Se o arquivista foi bem feito: gravar a cena basta pra zerar.
+- Gravação por um script que não cita o nome do arquivo no comando.
+- Os avisos são lembretes: nada é barrado.
+
+## O que ele lê e guarda
+Lê as mensagens da conversa e o `_campanha.md`. Não abre a pasta de segredos, não grava nada e não envia nada. A conta sai das mensagens a cada vez, então sobrevive a uma recarga; só o `on`/`off` e o degrau de sessão longa já avisado se perdem. Cada aviso entra na conversa (umas 30 a 100 palavras).
+
+## Como liga e desliga
+Liga sozinho: o Claude Code carrega como plugin toda pasta de `.claude/skills/` com `.claude-plugin/plugin.json`, desde que a pasta do vault seja confiável. Mod novo entra com `/reload-plugins` ou na próxima sessão. Pra desligar sem apagar: `"enabledPlugins": { "relogio-do-mestre@skills-dir": false }` no `.claude/settings.json` do vault. Os limites estão no começo de `hooks/regras.ts`.
+
+## Testes
+`claude plugin test .claude/skills/relogio-do-mestre` roda os testes de `tests/`, com conversas de mentira.

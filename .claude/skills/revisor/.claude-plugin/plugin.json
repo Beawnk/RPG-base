@@ -1,0 +1,5 @@
+{
+  "name": "revisor",
+  "version": "0.3.0",
+  "description": "Depois de cada arquivista, confere se algo da conversa faltou nas notas e nos segredos, e no /fim procura furos nos segredos. A lista fica velada, só pro mestre."
+}

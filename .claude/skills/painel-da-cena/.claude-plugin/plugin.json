@@ -1,5 +1,5 @@
 {
   "name": "painel-da-cena",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Painel ao lado da conversa com a cena atual (onde, quando, quem) e o estado da personagem em barras, e o comando /cena com o mesmo resumo em texto."
 }
